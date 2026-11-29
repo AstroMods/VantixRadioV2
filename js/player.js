@@ -16,8 +16,10 @@
   let installPrompt;
   let wantsPlayback = false;
   let lastTrack = "";
+  let currentTrackKey = "";
+  let currentTrackArtwork = "";
 
-  function renderHistory(history) {
+  function renderHistory(history, nowPlayingKey, nowPlayingArtwork) {
     const list = $("historyList");
     if (!list) return;
     const entries = Array.isArray(history) ? history.slice(0, 5) : [];
@@ -32,6 +34,7 @@
 
     entries.forEach((entry, index) => {
       const song = entry.song || {};
+      const entryKey = `${cleanText(song.artist, stationName).toLowerCase()}|${cleanText(song.title, "Live radio").toLowerCase()}`;
       const row = document.createElement("li");
       row.className = "history-row";
       const number = document.createElement("span");
@@ -39,10 +42,13 @@
       number.textContent = String(index + 1).padStart(2, "0");
       const art = document.createElement("img");
       art.className = "history-art";
-      art.src = song.art
+      art.src = entryKey === nowPlayingKey && nowPlayingArtwork
+        ? nowPlayingArtwork
+        : song.art
         ? new URL(song.art, config.azuraCastBaseUrl || location.href).href
         : new URL(logo, location.href).href;
       art.alt = "";
+      art.onerror = () => { art.onerror = null; art.src = new URL(logo, location.href).href; };
       const track = document.createElement("span");
       track.className = "history-track";
       const title = document.createElement("strong");
@@ -87,6 +93,7 @@
   audio.preload = "none";
   audio.playsInline = true;
   audio.src = cleanText(config.streamUrl, "");
+  audio.setAttribute("webkit-playsinline", "true");
   try {
     const storedVolume = localStorage.getItem("vantix-radio-volume");
     const savedVolume = storedVolume === null ? 1 : Number(storedVolume);
@@ -95,6 +102,7 @@
   } catch (_) { /* Storage may be unavailable in private browsing. */ }
   function updateVolume() {
     audio.volume = Number($("volumeSlider").value);
+    $("volumeSlider").style.setProperty("--volume-level", `${Math.round(audio.volume * 100)}%`);
     $("volumeValue").textContent = `${Math.round(audio.volume * 100)}%`;
     try { localStorage.setItem("vantix-radio-volume", String(audio.volume)); } catch (_) { /* Storage may be unavailable. */ }
   }
@@ -123,6 +131,7 @@
     wantsPlayback = true;
     clearTimeout(reconnectTimer);
     setStatus("Connecting to the live stream…");
+    audio.load();
     audio.play().then(() => { reconnectDelay = 3000; }).catch((error) => {
       if (error && error.name === "NotAllowedError") {
         setStatus("Tap play to start listening");
@@ -158,7 +167,12 @@
   });
   audio.addEventListener("waiting", () => { if (!audio.paused) setStatus("Buffering the live stream…"); });
   audio.addEventListener("stalled", scheduleReconnect);
-  audio.addEventListener("error", scheduleReconnect);
+  audio.addEventListener("error", () => {
+    const messages = { 1: "Stream loading was cancelled. Tap play to retry.", 2: "Network interrupted. Reconnecting…", 3: "This browser could not decode the stream.", 4: "The stream URL or format was rejected by this browser." };
+    const code = audio.error && audio.error.code;
+    if (wantsPlayback) setStatus(messages[code] || "Stream connection failed. Reconnecting…");
+    scheduleReconnect();
+  });
   audio.addEventListener("pause", () => { if (!audio.ended) setPlaying(false); });
 
   function scheduleReconnect() {
@@ -167,9 +181,7 @@
     setStatus("Connection interrupted. Reconnecting…");
     reconnectTimer = setTimeout(() => {
       if (!wantsPlayback) return;
-      const streamUrl = new URL(audio.src);
-      streamUrl.searchParams.set("_retry", Date.now().toString());
-      audio.src = streamUrl.toString();
+      audio.src = cleanText(config.streamUrl, "");
       audio.load();
       audio.play().catch(() => { if (wantsPlayback) scheduleReconnect(); });
       reconnectDelay = Math.min(reconnectDelay * 2, 30000);
@@ -218,9 +230,9 @@
       if (!response.ok) throw new Error(`AzuraCast returned ${response.status}`);
       const data = await response.json();
       const song = data.now_playing?.song || {};
-      renderHistory(data.song_history);
       const artist = cleanText(song.artist, stationName);
       const title = cleanText(song.title, "Live radio");
+      const trackKey = `${artist.toLowerCase()}|${title.toLowerCase()}`;
       const fullTitle = title === "Live radio" || artist === stationName ? title : `${artist} — ${title}`;
       $("trackTitle").textContent = title;
       $("trackArtist").textContent = artist === stationName ? "Broadcasting live" : artist;
@@ -229,16 +241,23 @@
       $("trackKicker").textContent = data.live?.is_live ? "LIVE DJ" : "NOW PLAYING";
       const listeners = Number(data.listeners?.current ?? data.listeners?.unique ?? 0);
       $("listenerCount").textContent = Number.isFinite(listeners) ? listeners.toLocaleString() : "—";
-      const artwork = song.art || data.station?.art;
-      const artworkUrl = artwork
-        ? new URL(artwork, config.azuraCastBaseUrl || location.href).href
+      const sourceArtwork = song.art || data.station?.art;
+      const artworkUrl = sourceArtwork
+        ? new URL(sourceArtwork, config.azuraCastBaseUrl || location.href).href
         : new URL(logo, location.href).href;
-      $("coverArt").src = artworkUrl;
-      $("heroArtwork").src = artworkUrl;
-      $("miniPlayer").querySelector("img").src = artworkUrl;
+      const isNewTrack = trackKey !== currentTrackKey;
+      if (isNewTrack || !currentTrackArtwork) currentTrackArtwork = artworkUrl;
+      currentTrackKey = trackKey;
+      renderHistory(data.song_history, trackKey, currentTrackArtwork);
+      [$("coverArt"), $("heroArtwork"), $("miniPlayer").querySelector("img")].forEach((image) => {
+        image.classList.add("artwork-changing");
+        image.onerror = () => { image.onerror = null; image.src = new URL(logo, location.href).href; };
+        image.onload = () => image.classList.remove("artwork-changing");
+        image.src = currentTrackArtwork || new URL(logo, location.href).href;
+      });
       if (fullTitle !== lastTrack && "mediaSession" in navigator && "MediaMetadata" in window) {
         lastTrack = fullTitle;
-        navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album: stationName, artwork: [{ src: artworkUrl, sizes: "512x512" }] });
+        navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album: stationName, artwork: [{ src: currentTrackArtwork, sizes: "512x512" }] });
       }
       $("broadcastState").textContent = data.is_online === false ? "STREAM OFFLINE" : "ON AIR · LIVE NOW";
       $("streamQuality").textContent = data.station?.mounts?.[0]?.bitrate ? `${data.station.mounts[0].bitrate} KBPS` : "LIVE";

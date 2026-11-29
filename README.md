@@ -6,7 +6,7 @@ A static radio site made with HTML, CSS, and browser JavaScript. There is no Vit
 
 Edit [`config.js`](config.js) to change the station name, subtitle, stream URL, AzuraCast host and station shortcode, logo, Discord invite, refresh interval, colors, and page title. The same file holds GhostDaKid's profile image and Linktree destinations. Replace `assets/logo.png` or `assets/ghostdakid.jpg` to update the artwork.
 
-The player reads AzuraCast's documented static now-playing endpoint, `/api/nowplaying_static/{station}.json`. It refreshes metadata while the page is visible, shows the current song, listener count, and recently played tracks, and provides play/pause controls through supported iPhone and Android lock screens. On iPhone, use Safari's **Share → Add to Home Screen** to install the player. Browsers require a tap before live audio can start.
+The player reads AzuraCast's documented static now-playing endpoint, `/api/nowplaying_static/{station}.json`. It shows the current song, listener count, and recently played tracks. Starting playback opens a dedicated player tab or window; that tab owns the stream and remains open while you navigate between station pages. The dock on each page and supported lock screens control that shared session. On iPhone, use Safari's **Share ? Add to Home Screen** to install the site, then tap play to start the stream.
 
 ## Publish with GitHub Pages
 

@@ -1,8 +1,8 @@
 /* Edit this file to customize the station. Keep public URLs HTTPS when available. */
 window.RADIO_CONFIG = {
   stationName: "Vantix Radio",
-  stationSubtitle: "The official radio station of Andreas Initiative Roleplay.",
-  description: "Listen live to Vantix Radio, the official station of Andreas Initiative Roleplay.",
+  stationSubtitle: "Live from Vyrix Hosting. Your sound, anywhere.",
+  description: "Listen live to Vantix Radio, powered by Vyrix Hosting.",
   streamUrl: "https://broadcast.vyrixhosting.tech/listen/vantix_radio/radio.mp3",
   azuraCastBaseUrl: "https://broadcast.vyrixhosting.tech",
   stationId: "vantix_radio",

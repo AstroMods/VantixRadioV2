@@ -1,55 +1,32 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>About | Vantix Radio</title>
-
-    <link rel="stylesheet" href="about.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101522">
+  <meta name="description" content="About Vantix Radio, broadcasting around the clock with Vyrix Hosting.">
+  <link rel="icon" href="../assets/logo.png">
+  <link rel="stylesheet" href="about.css">
+  <title>About | Vantix Radio</title>
 </head>
-
 <body>
-
-    <div class="bg-glow"></div>
-
-    <main class="about-wrapper">
-
-        <div class="about-card">
-
-            <div class="live-pill">
-                <span class="dot"></span>
-                VANTIX RADIO
-            </div>
-
-            <h1 class="title">📻 About Vantix Radio</h1>
-
-            <p class="text">
-                <span class="highlight">Vantix Radio</span> is the official radio station for the
-                Andreas Initiative Roleplay community.
-            </p>
-
-            <p class="text">
-                We provide a 24/7 live music stream, community announcements, and interactive features
-                including song requests and Discord integration.
-            </p>
-
-            <p class="text">
-                Our goal is to create an immersive audio experience that keeps players connected
-                both in-game and out of game.
-            </p>
-
-            <p class="tagline">
-                🎧 Streaming • 💬 Community • 🔴 Always Live
-            </p>
-
-            <a class="btn" href="../index.html">← Back to Radio</a>
-
-        </div>
-
-    </main>
-
-    <script src="about.js"></script>
-
+  <header class="about-header">
+    <a href="../" class="about-brand"><img src="../assets/logo.png" alt=""><span>Vantix Radio</span></a>
+    <nav aria-label="Main navigation"><a href="../">Radio</a><a href="./" aria-current="page">About</a><a href="../schedule/">Schedule</a><a href="../contact/">Contact</a><a href="../partnerships/">Partnerships</a><a href="../hosting/">Vyrix Hosting</a></nav>
+  </header>
+  <main class="about-wrapper">
+    <section class="about-card">
+      <p class="live-pill"><i></i> VANTIX RADIO · LIVE 24/7</p>
+      <h1>Sound that brings us together.</h1>
+      <p class="about-lead"><strong>Vantix Radio</strong> broadcasts music, station updates, and community moments around the clock, wherever you listen.</p>
+      <div class="about-grid">
+        <article><span>01 / THE SIGNAL</span><h2>Always in reach</h2><p>Listen from your phone, desktop, or wherever you keep the stream. The shared player can stay open while you move through the site's pages.</p></article>
+        <article><span>02 / THE STATION</span><h2>Live with Vyrix</h2><p>Our radio stream and song request system are powered by Vyrix Hosting's AzuraCast platform.</p><a href="../hosting/">Visit the hosting and requests page <b aria-hidden="true">↗</b></a></article>
+      </div>
+      <a class="back-link" href="../">← Return to the live station</a>
+    </section>
+  </main>
+  <script src="../config.js"></script>
+  <script src="../js/site-player.js"></script>
 </body>
 </html>
