@@ -1,0 +1,154 @@
+/* =========================
+   VANTIX RADIO ABOUT THEME
+   Dark + Glass + Neon Blue (GitHub Pages Safe)
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+html, body {
+    height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #070A12;
+    color: #fff;
+
+    /* FIX: prevents mobile scroll bugs if content grows */
+    overflow-x: hidden;
+}
+
+/* soft animated glow background */
+.bg-glow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+
+    background:
+        radial-gradient(circle at 20% 20%, rgba(14,165,233,.25), transparent 40%),
+        radial-gradient(circle at 80% 60%, rgba(37,99,235,.25), transparent 45%);
+
+    filter: blur(40px);
+    z-index: 0;
+}
+
+/* layout wrapper */
+.about-wrapper {
+    position: relative;
+    z-index: 1;
+    width: min(800px, 92%);
+}
+
+/* card */
+.about-card {
+    padding: 40px 32px;
+    border-radius: 22px;
+
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px); /* FIX: Safari support */
+
+    box-shadow:
+        0 20px 60px rgba(0,0,0,.6),
+        0 0 40px rgba(14,165,233,.15);
+
+    text-align: center;
+}
+
+/* LIVE / BRAND PILL */
+.live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 6px 12px;
+    border-radius: 999px;
+
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    box-shadow: 0 0 20px rgba(14,165,233,.4);
+    margin-bottom: 18px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 10px #fff;
+}
+
+/* TITLE */
+.title {
+    font-size: 2rem;
+    margin-bottom: 18px;
+    font-weight: 900;
+}
+
+/* TEXT */
+.text {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgba(255,255,255,.85);
+    margin-bottom: 14px;
+}
+
+.highlight {
+    color: #38bdf8;
+    font-weight: 700;
+}
+
+/* TAGLINE */
+.tagline {
+    margin-top: 18px;
+    font-size: .95rem;
+    color: rgba(255,255,255,.7);
+}
+
+/* BUTTON */
+.btn {
+    display: inline-block;
+    margin-top: 22px;
+    padding: 12px 18px;
+
+    border-radius: 14px;
+    text-decoration: none;
+    font-weight: 700;
+
+    color: white;
+
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    box-shadow: 0 10px 30px rgba(37,99,235,.3);
+
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px rgba(37,99,235,.45);
+}
+
+/* MOBILE FIX */
+@media (max-width: 600px) {
+    .about-card {
+        padding: 28px 18px;
+    }
+
+    .title {
+        font-size: 1.5rem;
+    }
+}

@@ -1,0 +1,1 @@
+.volume-control{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:.68rem;white-space:nowrap}.volume-control input{width:72px;accent-color:var(--accent)}.volume-control span:last-child{width:31px;text-align:right}@media(max-width:760px){.volume-control{display:none}}
