@@ -1,6 +1,6 @@
-const CACHE = "vantix-radio-v6";
+const CACHE = "vantix-radio-v7";
 const SITE_ROOT = self.registration.scope;
-const SHELL = ["", "index.html", "config.js", "manifest.json", "css/radio.css", "css/player-controls.css", "css/history.css", "js/player.js", "js/site-player.js", "js/radio-window.js", "css/shared-player.css", "css/radio-player.css", "radio-player.html", "assets/logo.png"]
+const SHELL = ["", "index.html", "config.js", "manifest.json", "css/radio.css", "css/player-controls.css", "css/history.css", "js/player.js", "js/site-player.js", "css/shared-player.css", "assets/logo.png"]
   .map((file) => new URL(file, SITE_ROOT).href);
 
 async function networkFirst(request, cacheMode) {

@@ -18,11 +18,40 @@
   let lastTrack = "";
   let currentTrackKey = "";
   let currentTrackArtwork = "";
+  let lastHistorySignature = "";
+
+  function setArtwork(image, candidate) {
+    const fallback = new URL(logo, location.href).href;
+    let source = candidate || fallback;
+    if (image.dataset.failedArtwork === source) source = fallback;
+    if (image.src === source) return;
+    if (source !== fallback) image.classList.add("artwork-changing");
+    image.onerror = () => {
+      image.onerror = null;
+      image.classList.remove("artwork-changing");
+      image.dataset.failedArtwork = source;
+      if (image.src !== fallback) image.src = fallback;
+    };
+    image.onload = () => image.classList.remove("artwork-changing");
+    image.src = source;
+  }
 
   function renderHistory(history, nowPlayingKey, nowPlayingArtwork) {
     const list = $("historyList");
     if (!list) return;
     const entries = Array.isArray(history) ? history.slice(0, 5) : [];
+    const signature = JSON.stringify({
+      nowPlayingKey,
+      nowPlayingArtwork,
+      entries: entries.map((entry) => ({
+        artist: entry.song?.artist || "",
+        title: entry.song?.title || "",
+        art: entry.song?.art || "",
+        played_at: entry.played_at || 0
+      }))
+    });
+    if (signature === lastHistorySignature) return;
+    lastHistorySignature = signature;
     list.replaceChildren();
     if (entries.length === 0) {
       const empty = document.createElement("li");
@@ -250,10 +279,7 @@
       currentTrackKey = trackKey;
       renderHistory(data.song_history, trackKey, currentTrackArtwork);
       [$("coverArt"), $("heroArtwork"), $("miniPlayer").querySelector("img")].forEach((image) => {
-        image.classList.add("artwork-changing");
-        image.onerror = () => { image.onerror = null; image.src = new URL(logo, location.href).href; };
-        image.onload = () => image.classList.remove("artwork-changing");
-        image.src = currentTrackArtwork || new URL(logo, location.href).href;
+        setArtwork(image, currentTrackArtwork);
       });
       if (fullTitle !== lastTrack && "mediaSession" in navigator && "MediaMetadata" in window) {
         lastTrack = fullTitle;

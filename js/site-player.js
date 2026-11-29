@@ -1,21 +1,40 @@
 (() => {
   "use strict";
-  const config = window.RADIO_CONFIG || {};
-  if (config.accentColor) document.documentElement.style.setProperty("--accent", config.accentColor);
   const script = document.currentScript;
   const root = new URL("../", script.src);
-  const popupUrl = new URL("radio-player.html", root);
-  const channel = "vantix-radio-continuous-player";
-  let bus;
-  let popup = null;
-  let popupAvailable = false;
-  let isPlaying = false;
-  let volume = 1;
-  let title = config.stationName || "Vantix Radio";
-  let artist = "Tap play to start the broadcast";
-  let lastArt = "";
-  let lastMetadata = "";
-  try { bus = new BroadcastChannel(channel); } catch (_) { bus = null; }
+  const frame = document.getElementById("siteRouteFrame");
+  const config = window.RADIO_CONFIG || {};
+  const audio = document.getElementById("radioAudio");
+  const supportedRoutes = new Set([
+    "/", "/about/", "/schedule/", "/contact/", "/partnerships/",
+    "/partnerships/ghostdakid/", "/hosting/", "/discord/"
+  ]);
+
+  function normalizedRoute(pathname) {
+    if (!pathname.startsWith(root.pathname)) return null;
+    let path = `/${pathname.slice(root.pathname.length)}`;
+    if (path === "/index.html" || path === "//") path = "/";
+    path = path.replace(/index\.html$/, "");
+    if (!path.startsWith("/")) path = `/${path}`;
+    if (path !== "/" && !path.endsWith("/")) path += "/";
+    return supportedRoutes.has(path) ? path : null;
+  }
+
+  function currentRoute() {
+    const hashRoute = location.hash.match(/^#(\/.*)$/);
+    return hashRoute ? hashRoute[1] : "/";
+  }
+
+  // Direct links still land in the same persistent site shell. The hash route
+  // lets GitHub Pages host this without a server rewrite or a build step.
+  if (!frame && !audio && window.top === window.self) {
+    const route = normalizedRoute(location.pathname);
+    if (route && route !== "/") location.replace(`${root.href}#${route}`);
+    return;
+  }
+  // Route pages are displayed in the main page's frame; never create a second
+  // player in that document. The parent page owns the persistent audio node.
+  if (window.top !== window.self || !frame || !audio) return;
 
   const style = document.createElement("link");
   style.rel = "stylesheet";
@@ -24,130 +43,136 @@
 
   const dock = document.createElement("aside");
   dock.className = "shared-player";
-  dock.setAttribute("aria-label", "Continuous radio player");
+  dock.setAttribute("aria-label", "Radio player");
   dock.innerHTML = `<img class="shared-player-art" alt="" src="${new URL(config.logo || "assets/logo.png", root).href}">
     <div class="shared-player-copy"><span class="shared-player-kicker"><i></i> LIVE RADIO</span><strong class="shared-player-title"></strong><span class="shared-player-artist"></span></div>
     <label class="shared-player-volume"><span aria-hidden="true">◖</span><input type="range" min="0" max="1" step="0.01" value="1" aria-label="Player volume"></label>
-    <button class="shared-player-button" type="button" aria-label="Play radio" aria-pressed="false"><span class="shared-player-play">▶</span><span class="shared-player-pause">Ⅱ</span></button>
-    <button class="shared-player-open" type="button" aria-label="Open player in a separate tab" title="Open player">↗</button>`;
+    <button class="shared-player-button" type="button" aria-label="Play radio" aria-pressed="false"><span class="shared-player-play">▶</span><span class="shared-player-pause">Ⅱ</span></button>`;
   document.body.append(dock);
-  document.body.classList.add("has-shared-player");
   const playButton = dock.querySelector(".shared-player-button");
-  const openButton = dock.querySelector(".shared-player-open");
   const slider = dock.querySelector("input");
   const titleNode = dock.querySelector(".shared-player-title");
   const artistNode = dock.querySelector(".shared-player-artist");
-  const art = dock.querySelector(".shared-player-art");
+  const artworkNode = dock.querySelector(".shared-player-art");
+  const rootTitle = document.getElementById("trackTitle");
+  const rootArtist = document.getElementById("trackArtist");
+  const rootArt = document.getElementById("coverArt");
+  const rootPlayButton = document.getElementById("playButton");
+  const rootVolume = document.getElementById("volumeSlider");
+  let lastArtwork = artworkNode.src;
 
-  function updateUI(state = {}) {
-    popupAvailable = Number(state.seenAt) > 0 && Date.now() - Number(state.seenAt) < 10000;
-    if (typeof state.playing === "boolean") isPlaying = state.playing;
-    if (state.title) title = state.title;
-    if (state.artist) artist = state.artist;
-    if (typeof state.volume === "number") volume = state.volume;
-    titleNode.textContent = title;
-    const playbackIssue = state.status && /unavailable|failed|interrupted|decode|rejected|tap the play button/i.test(state.status);
-    artistNode.textContent = playbackIssue ? state.status : isPlaying ? (artist || "On air · live now") : (artist || "Tap play to start the broadcast");
-    document.body.classList.toggle("is-playing", isPlaying);
-    const mainLabel = document.getElementById("playLabel");
-    if (mainLabel) mainLabel.textContent = isPlaying ? "You're listening" : "Listen live";
-    const mainStatus = document.getElementById("playerStatus");
-    if (mainStatus && state.status) mainStatus.textContent = state.status;
-    playButton.setAttribute("aria-pressed", String(isPlaying));
-    playButton.setAttribute("aria-label", `${isPlaying ? "Pause" : "Play"} ${config.stationName || "radio"}`);
-    slider.value = String(volume);
-    slider.style.setProperty("--volume-level", `${Math.round(volume * 100)}%`);
-    if (state.art && state.art !== lastArt) {
-      lastArt = state.art;
-      art.classList.add("artwork-changing");
-      art.onerror = () => { art.onerror = null; art.src = new URL(config.logo || "assets/logo.png", root).href; };
-      art.onload = () => art.classList.remove("artwork-changing");
-      art.src = state.art;
+  function syncPlayer() {
+    const playing = !audio.paused && !audio.ended;
+    titleNode.textContent = rootTitle?.textContent || config.stationName || "Vantix Radio";
+    artistNode.textContent = rootArtist?.textContent || "Live broadcast";
+    playButton.setAttribute("aria-pressed", String(playing));
+    playButton.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${config.stationName || "radio"}`);
+    document.body.classList.toggle("is-playing", playing);
+    if (rootArt?.src && rootArt.src !== lastArtwork) {
+      lastArtwork = rootArt.src;
+      artworkNode.classList.add("artwork-changing");
+      artworkNode.onerror = () => { artworkNode.onerror = null; artworkNode.src = new URL(config.logo || "assets/logo.png", root).href; };
+      artworkNode.onload = () => artworkNode.classList.remove("artwork-changing");
+      artworkNode.src = lastArtwork;
     }
-    if ("mediaSession" in navigator) {
-      navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
-      if ("MediaMetadata" in window && lastMetadata !== `${title}|${artist}|${state.art || ""}`) {
-        lastMetadata = `${title}|${artist}|${state.art || ""}`;
-        try { navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album: config.stationName || "Vantix Radio", artwork: [{ src: state.art || art.src, sizes: "512x512" }] }); } catch (_) { /* Media metadata is optional. */ }
-      }
+    const value = Number(rootVolume?.value ?? audio.volume);
+    slider.value = String(Number.isFinite(value) ? value : 1);
+    slider.style.setProperty("--volume-level", `${Math.round(Number(slider.value) * 100)}%`);
+  }
+
+  function toggleAudio() {
+    if (audio.paused || audio.ended) {
+      if (rootPlayButton) rootPlayButton.click();
+      else audio.play().catch(() => {});
+    } else {
+      audio.pause();
     }
   }
-  function send(message) {
-    if (bus) bus.postMessage(message);
-    else try { localStorage.setItem(`${channel}:message`, JSON.stringify({ ...message, nonce: Date.now() })); } catch (_) { /* Cross-tab sync may be unavailable. */ }
-  }
-  function launch() {
-    popupUrl.searchParams.set("autoplay", "1");
-    popup = window.open(popupUrl.href, "vantixRadioPlayer", matchMedia("(pointer: coarse)").matches ? "" : "popup,width=430,height=760,resizable=yes,scrollbars=yes");
-    if (!popup) {
-      artistNode.textContent = "Your browser blocked the player tab. Allow pop-ups, then tap play again.";
-      return false;
-    }
-    setTimeout(() => { try { popup.focus(); } catch (_) {} }, 250);
-    return true;
-  }
-  function toggle() {
-    if (popupAvailable) {
-      send({ type: isPlaying ? "pause" : "play" });
-      return;
-    }
-    if (!popup || popup.closed) {
-      launch();
-      return;
-    }
-    send({ type: isPlaying ? "pause" : "play" });
-    try { popup.focus(); } catch (_) {}
-  }
-  playButton.addEventListener("click", toggle);
-  openButton.addEventListener("click", () => {
-    if (popupAvailable) send({ type: "focus" });
-    else if (!popup || popup.closed) launch();
-    else try { popup.focus(); } catch (_) {}
-  });
+
+  playButton.addEventListener("click", toggleAudio);
   slider.addEventListener("input", () => {
-    volume = Number(slider.value);
-    slider.style.setProperty("--volume-level", `${Math.round(volume * 100)}%`);
-    send({ type: "volume", volume });
+    slider.style.setProperty("--volume-level", `${Math.round(Number(slider.value) * 100)}%`);
+    if (rootVolume) {
+      rootVolume.value = slider.value;
+      rootVolume.dispatchEvent(new Event("input", { bubbles: true }));
+    } else audio.volume = Number(slider.value);
   });
-  if ("mediaSession" in navigator) {
-    try {
-      navigator.mediaSession.setActionHandler("play", () => { if (popupAvailable) send({ type: "play" }); else launch(); });
-      navigator.mediaSession.setActionHandler("pause", () => send({ type: "pause" }));
-      navigator.mediaSession.setActionHandler("stop", () => send({ type: "pause" }));
-    } catch (_) { /* Lock screen controls vary by browser. */ }
-  }
-  if (bus) bus.addEventListener("message", (event) => {
-    const data = event.data || {};
-    if (data.type === "state") updateUI(data);
-  });
-  window.addEventListener("storage", (event) => {
-    if (event.key !== `${channel}:state` || !event.newValue) return;
-    try { updateUI(JSON.parse(event.newValue)); } catch (_) { /* Ignore malformed cross-tab data. */ }
-  });
+  ["playing", "pause", "ended", "volumechange", "waiting", "error"].forEach((name) => audio.addEventListener(name, syncPlayer));
+  if (rootTitle && "MutationObserver" in window) new MutationObserver(syncPlayer).observe(rootTitle, { childList: true, characterData: true, subtree: true });
+  if (rootArtist && "MutationObserver" in window) new MutationObserver(syncPlayer).observe(rootArtist, { childList: true, characterData: true, subtree: true });
+  if (rootArt) rootArt.addEventListener("load", syncPlayer);
 
-  // The home page keeps its rich player UI, but all playback is delegated to
-  // the one persistent audio tab so normal page navigation does not stop it.
-  document.addEventListener("click", (event) => {
-    const button = event.target.closest("#playButton, #miniPlayButton");
-    if (!button) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    toggle();
-  }, true);
-  const localVolume = document.getElementById("volumeSlider");
-  if (localVolume) {
-    localVolume.addEventListener("input", (event) => {
-      event.stopImmediatePropagation();
-      volume = Number(localVolume.value);
-      localVolume.style.setProperty("--volume-level", `${Math.round(volume * 100)}%`);
-      send({ type: "volume", volume });
-      const label = document.getElementById("volumeValue");
-      if (label) label.textContent = `${Math.round(volume * 100)}%`;
-    }, true);
+  function routeTo(route, push = true) {
+    if (!supportedRoutes.has(route)) return;
+    if (route === "/") {
+      document.body.classList.remove("site-route-active");
+      frame.hidden = true;
+      frame.removeAttribute("src");
+      if (push && location.hash) history.pushState({ route }, "", root.href);
+      updateCurrentLinks(route);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    document.body.classList.add("site-route-active");
+    frame.hidden = false;
+    const target = new URL(route.replace(/^\//, ""), root);
+    if (push) history.pushState({ route }, "", `${root.href}#${route}`);
+    if (frame.src !== target.href) frame.src = target.href;
+    updateCurrentLinks(route);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
-  updateUI();
-  try {
-    const savedState = JSON.parse(localStorage.getItem(`${channel}:state`));
-    if (savedState) updateUI(savedState);
-  } catch (_) { /* Start with the local default state. */ }
+
+  function updateCurrentLinks(route) {
+    document.querySelectorAll(".topbar nav a").forEach((link) => {
+      const path = normalizedRoute(new URL(link.href, location.href).pathname);
+      if (path === route) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  function routeClick(event, anchor) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || anchor.target === "_blank") return;
+    const targetUrl = new URL(anchor.href, location.href);
+    if (targetUrl.origin !== location.origin) return;
+    const route = normalizedRoute(targetUrl.pathname);
+    if (!route) return;
+    event.preventDefault();
+    routeTo(route);
+  }
+
+  document.addEventListener("click", (event) => {
+    const anchor = event.target.closest("a[href]");
+    if (anchor) routeClick(event, anchor);
+  }, true);
+
+  function resizeFrame() {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc) return;
+      doc.querySelectorAll("body > header").forEach((header) => header.remove());
+      doc.querySelectorAll("body > .shared-player").forEach((player) => player.remove());
+      doc.querySelectorAll('script[src$="site-player.js"]').forEach((playerScript) => playerScript.remove());
+      const height = Math.max(window.innerHeight - 82, doc.documentElement.scrollHeight, doc.body.scrollHeight);
+      frame.style.height = `${height}px`;
+      if (doc.body && "MutationObserver" in window) {
+        if (frame._observer) frame._observer.disconnect();
+        frame._observer = new MutationObserver(() => requestAnimationFrame(resizeFrame));
+        frame._observer.observe(doc.body, { subtree: true, childList: true, attributes: true });
+      }
+      frame.contentWindow.addEventListener("resize", resizeFrame, { once: true });
+      doc.addEventListener("click", (event) => {
+        const anchor = event.target.closest("a[href]");
+        if (anchor) routeClick(event, anchor);
+      }, true);
+      doc.documentElement.style.overflowX = "hidden";
+    } catch (_) { /* Frame content is same-origin for all local site routes. */ }
+  }
+  frame.addEventListener("load", resizeFrame);
+  window.addEventListener("resize", resizeFrame);
+  window.addEventListener("popstate", () => routeTo(currentRoute(), false));
+  window.addEventListener("hashchange", () => routeTo(currentRoute(), false));
+  playButton.addEventListener("click", () => {});
+  syncPlayer();
+  setInterval(syncPlayer, 1500);
+  routeTo(currentRoute(), false);
 })();
