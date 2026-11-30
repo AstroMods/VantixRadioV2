@@ -4,7 +4,7 @@ window.RADIO_CONFIG = {
   stationSubtitle: "Live from Vyrix Hosting. Your sound, anywhere.",
   description: "Listen live to Vantix Radio, powered by Vyrix Hosting.",
   streamUrl: "https://broadcast.vyrixhosting.tech/listen/vantix_radio/radio.mp3",
-  azuraCastBaseUrl: "https://broadcast.vyrixhosting.tech",
+  azuraCastBaseUrl: "https://radio-api.vyrixhosting.tech",
   stationId: "vantix_radio",
   logo: "assets/logo.png",
   discordInvite: "https://discord.com/invite/YaaEnHTSvk",
