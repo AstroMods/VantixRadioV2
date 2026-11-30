@@ -1,3 +1,4 @@
+
 (() => {
   "use strict";
 
@@ -129,6 +130,7 @@
     if (Number.isFinite(savedVolume) && savedVolume >= 0 && savedVolume <= 1) audio.volume = savedVolume;
     $("volumeSlider").value = String(audio.volume);
   } catch (_) { /* Storage may be unavailable in private browsing. */ }
+
   function updateVolume() {
     audio.volume = Number($("volumeSlider").value);
     $("volumeSlider").style.setProperty("--volume-level", `${Math.round(audio.volume * 100)}%`);
@@ -249,51 +251,71 @@
     $("installButton").hidden = true;
   });
 
-  const metaUrl = config.azuraCastBaseUrl && config.stationId
-    ? `${String(config.azuraCastBaseUrl).replace(/\/$/, "")}/api/nowplaying_static/${encodeURIComponent(config.stationId)}.json`
-    : "";
+  // ARTWORK FIX: Use the Vantix Worker instead of fetching AzuraCast directly.
+  const metaUrl = "https://radio-api.vyrixhosting.tech/api/nowplaying_static/vantix_radio.json";
+
   async function refreshNowPlaying() {
     if (!metaUrl) return;
     try {
       const response = await fetch(metaUrl, { cache: "no-store", headers: { Accept: "application/json" } });
-      if (!response.ok) throw new Error(`AzuraCast returned ${response.status}`);
+      if (!response.ok) throw new Error(`Radio API returned ${response.status}`);
       const data = await response.json();
       const song = data.now_playing?.song || {};
       const artist = cleanText(song.artist, stationName);
       const title = cleanText(song.title, "Live radio");
       const trackKey = `${artist.toLowerCase()}|${title.toLowerCase()}`;
       const fullTitle = title === "Live radio" || artist === stationName ? title : `${artist} — ${title}`;
+
       $("trackTitle").textContent = title;
       $("trackArtist").textContent = artist === stationName ? "Broadcasting live" : artist;
       $("heroTitle").textContent = fullTitle;
       $("miniTitle").textContent = fullTitle;
       $("trackKicker").textContent = data.live?.is_live ? "LIVE DJ" : "NOW PLAYING";
+
       const listeners = Number(data.listeners?.current ?? data.listeners?.unique ?? 0);
       $("listenerCount").textContent = Number.isFinite(listeners) ? listeners.toLocaleString() : "—";
+
       const sourceArtwork = song.art || data.station?.art;
       const artworkUrl = sourceArtwork
         ? new URL(sourceArtwork, config.azuraCastBaseUrl || location.href).href
         : new URL(logo, location.href).href;
+
+      // ARTWORK FIX: Refresh the cover if the Worker changes artwork for the same track.
       const isNewTrack = trackKey !== currentTrackKey;
-      if (isNewTrack || !currentTrackArtwork) currentTrackArtwork = artworkUrl;
+      if (isNewTrack || artworkUrl !== currentTrackArtwork) {
+        currentTrackArtwork = artworkUrl;
+      }
       currentTrackKey = trackKey;
+
       renderHistory(data.song_history, trackKey, currentTrackArtwork);
+
       [$("coverArt"), $("heroArtwork"), $("miniPlayer").querySelector("img")].forEach((image) => {
-        setArtwork(image, currentTrackArtwork);
+        if (image) setArtwork(image, currentTrackArtwork);
       });
+
       if (fullTitle !== lastTrack && "mediaSession" in navigator && "MediaMetadata" in window) {
         lastTrack = fullTitle;
-        navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album: stationName, artwork: [{ src: currentTrackArtwork, sizes: "512x512" }] });
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title,
+          artist,
+          album: stationName,
+          artwork: [{ src: currentTrackArtwork, sizes: "512x512" }]
+        });
       }
+
       $("broadcastState").textContent = data.is_online === false ? "STREAM OFFLINE" : "ON AIR · LIVE NOW";
-      $("streamQuality").textContent = data.station?.mounts?.[0]?.bitrate ? `${data.station.mounts[0].bitrate} KBPS` : "LIVE";
+      $("streamQuality").textContent = data.station?.mounts?.[0]?.bitrate
+        ? `${data.station.mounts[0].bitrate} KBPS`
+        : "LIVE";
     } catch (_) {
       if ($("listenerCount").textContent === "—") $("listenerCount").textContent = "—";
     }
   }
+
   const refreshMs = Number(config.metadataRefreshMs);
   const metadataInterval = Number.isFinite(refreshMs) ? Math.max(10000, refreshMs) : 15000;
   let metadataTimer;
+
   function scheduleMetadataRefresh() {
     clearTimeout(metadataTimer);
     if (document.hidden) return;
@@ -302,8 +324,10 @@
       scheduleMetadataRefresh();
     }, metadataInterval);
   }
+
   refreshNowPlaying();
   scheduleMetadataRefresh();
+
   document.addEventListener("visibilitychange", () => {
     clearTimeout(metadataTimer);
     if (!document.hidden) {
@@ -314,7 +338,12 @@
 
   if ("mediaSession" in navigator) {
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: stationName, artist: "Live radio", album: stationName, artwork: [{ src: new URL(logo, location.href).href, sizes: "512x512" }] });
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: stationName,
+        artist: "Live radio",
+        album: stationName,
+        artwork: [{ src: new URL(logo, location.href).href, sizes: "512x512" }]
+      });
       navigator.mediaSession.setActionHandler("play", play);
       navigator.mediaSession.setActionHandler("pause", pause);
       navigator.mediaSession.setActionHandler("stop", pause);
