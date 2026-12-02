@@ -1,8 +1,16 @@
+
+/* ==========================================
+   VANTIX RADIO
+   CONTACT PAGE INTERACTIONS
+========================================== */
+
 document.addEventListener("DOMContentLoaded", () => {
 
-    /* =========================
+    const body = document.body;
+
+    /* ======================================
        COPYRIGHT YEAR
-    ========================= */
+    ====================================== */
 
     const year = document.getElementById("year");
 
@@ -10,155 +18,257 @@ document.addEventListener("DOMContentLoaded", () => {
         year.textContent = new Date().getFullYear();
     }
 
-    /* =========================
-       FADE IN PAGE
-    ========================= */
 
-    document.body.classList.add("loaded");
+    /* ======================================
+       PAGE LOADING
+    ====================================== */
 
-    /* =========================
-       CONTACT CARD HOVER GLOW
-    ========================= */
+    requestAnimationFrame(() => {
+        body.classList.add("loaded");
+    });
 
-    const cards = document.querySelectorAll(".contact-box");
 
-    cards.forEach(card => {
+    /* ======================================
+       MOBILE NAVIGATION
+    ====================================== */
 
-        card.addEventListener("mousemove", e => {
+    const menuToggle = document.getElementById("menuToggle");
+    const siteNav = document.getElementById("siteNav");
 
-            const rect = card.getBoundingClientRect();
+    if (menuToggle && siteNav) {
 
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
+        function closeMenu() {
+            siteNav.classList.remove("open");
 
-            card.style.setProperty("--mouse-x", `${x}px`);
-            card.style.setProperty("--mouse-y", `${y}px`);
+            menuToggle.setAttribute("aria-expanded", "false");
+            menuToggle.setAttribute("aria-label", "Open navigation");
+
+            menuToggle.innerHTML =
+                '<i class="fa-solid fa-bars"></i>';
+        }
+
+        menuToggle.addEventListener("click", () => {
+
+            const isOpen = siteNav.classList.toggle("open");
+
+            menuToggle.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
+
+            menuToggle.setAttribute(
+                "aria-label",
+                isOpen ? "Close navigation" : "Open navigation"
+            );
+
+            menuToggle.innerHTML = isOpen
+                ? '<i class="fa-solid fa-xmark"></i>'
+                : '<i class="fa-solid fa-bars"></i>';
 
         });
 
-    });
+        siteNav.querySelectorAll("a").forEach(link => {
 
-    /* =========================
-       BUTTON RIPPLE EFFECT
-    ========================= */
+            link.addEventListener("click", closeMenu);
 
-    const buttons = document.querySelectorAll(".contact-btn, .hero-btn");
+        });
 
-    buttons.forEach(button => {
+        document.addEventListener("keydown", event => {
 
-        button.addEventListener("click", function(e) {
+            if (event.key === "Escape") {
+                closeMenu();
+            }
 
-            const ripple = document.createElement("span");
+        });
 
-            const rect = this.getBoundingClientRect();
+        document.addEventListener("click", event => {
 
-            const size = Math.max(rect.width, rect.height);
+            if (
+                siteNav.classList.contains("open") &&
+                !siteNav.contains(event.target) &&
+                !menuToggle.contains(event.target)
+            ) {
+                closeMenu();
+            }
 
-            ripple.style.width = ripple.style.height = `${size}px`;
+        });
 
-            ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        window.addEventListener("resize", () => {
 
-            ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+            if (window.innerWidth > 900) {
+                closeMenu();
+            }
 
-            ripple.className = "ripple";
+        });
 
-            this.appendChild(ripple);
+    }
 
-            ripple.addEventListener("animationend", () => {
-                ripple.remove();
+
+    /* ======================================
+       SMOOTH SCROLLING
+    ====================================== */
+
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+
+        link.addEventListener("click", event => {
+
+            const target = document.querySelector(
+                link.getAttribute("href")
+            );
+
+            if (!target) return;
+
+            event.preventDefault();
+
+            target.scrollIntoView({
+                behavior: window.matchMedia(
+                    "(prefers-reduced-motion: reduce)"
+                ).matches ? "auto" : "smooth",
+                block: "start"
             });
 
         });
 
     });
 
-    /* =========================
+
+    /* ======================================
        SCROLL REVEAL
-    ========================= */
+    ====================================== */
 
     const revealElements = document.querySelectorAll(
-        ".contact-box, .hero-btn, .info-item"
+        ".contact-card, .email-banner, .closing-section, .section-heading"
     );
 
-    const observer = new IntersectionObserver(entries => {
-
-        entries.forEach(entry => {
-
-            if (entry.isIntersecting) {
-
-                entry.target.classList.add("show");
-
-            }
-
-        });
-
-    }, {
-
-        threshold: 0.15
-
+    revealElements.forEach(element => {
+        element.classList.add("reveal");
     });
 
-    revealElements.forEach(el => observer.observe(el));
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
 
-    /* =========================
-       FLOATING BACKGROUND GLOW
-    ========================= */
+    if ("IntersectionObserver" in window && !reducedMotion) {
 
-    const glowOne = document.querySelector(".glow-one");
-    const glowTwo = document.querySelector(".glow-two");
+        const observer = new IntersectionObserver(entries => {
 
-    document.addEventListener("mousemove", e => {
+            entries.forEach(entry => {
 
-        const x = e.clientX / window.innerWidth;
-        const y = e.clientY / window.innerHeight;
+                if (entry.isIntersecting) {
 
-        if (glowOne) {
+                    entry.target.classList.add("visible");
 
-            glowOne.style.transform =
-                `translate(${x * 30}px, ${y * 30}px)`;
+                    observer.unobserve(entry.target);
 
-        }
+                }
 
-        if (glowTwo) {
+            });
 
-            glowTwo.style.transform =
-                `translate(${-x * 30}px, ${-y * 30}px)`;
-
-        }
-
-    });
-
-    /* =========================
-       LOGO TILT
-    ========================= */
-
-    const logo = document.querySelector(".station-logo");
-
-    if (logo) {
-
-        document.addEventListener("mousemove", e => {
-
-            const centerX = window.innerWidth / 2;
-            const centerY = window.innerHeight / 2;
-
-            const rotateY = (e.clientX - centerX) / 40;
-            const rotateX = -(e.clientY - centerY) / 40;
-
-            logo.style.transform =
-                `perspective(800px)
-                 rotateX(${rotateX}deg)
-                 rotateY(${rotateY}deg)
-                 translateY(-6px)`;
-
+        }, {
+            threshold: 0.12,
+            rootMargin: "0px 0px -35px 0px"
         });
 
-        document.addEventListener("mouseleave", () => {
+        revealElements.forEach(element => {
+            observer.observe(element);
+        });
 
-            logo.style.transform =
-                "perspective(800px) rotateX(0) rotateY(0)";
+    } else {
 
+        revealElements.forEach(element => {
+            element.classList.add("visible");
         });
 
     }
+
+
+    /* ======================================
+       CONTACT CARD LIGHTING
+    ====================================== */
+
+    const cards = document.querySelectorAll(".contact-card");
+
+    cards.forEach(card => {
+
+        card.addEventListener("pointermove", event => {
+
+            if (event.pointerType === "touch") return;
+
+            const rect = card.getBoundingClientRect();
+
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            card.style.setProperty("--pointer-x", `${x}px`);
+            card.style.setProperty("--pointer-y", `${y}px`);
+
+        });
+
+    });
+
+
+    /* ======================================
+       BUTTON RIPPLE
+    ====================================== */
+
+    const buttons = document.querySelectorAll(
+        ".button, .card-link, .email-banner-button, .header-listen"
+    );
+
+    buttons.forEach(button => {
+
+        button.addEventListener("click", event => {
+
+            if (reducedMotion) return;
+
+            const rect = button.getBoundingClientRect();
+
+            const size = Math.max(rect.width, rect.height);
+
+            const ripple = document.createElement("span");
+
+            ripple.className = "button-ripple";
+
+            ripple.style.width = `${size}px`;
+            ripple.style.height = `${size}px`;
+
+            ripple.style.left =
+                `${event.clientX - rect.left - size / 2}px`;
+
+            ripple.style.top =
+                `${event.clientY - rect.top - size / 2}px`;
+
+            button.appendChild(ripple);
+
+            ripple.addEventListener("animationend", () => {
+                ripple.remove();
+            }, { once: true });
+
+        });
+
+    });
+
+
+    /* ======================================
+       RESPONSIVE MENU STATE
+    ====================================== */
+
+    window.addEventListener("pageshow", () => {
+        body.classList.add("loaded");
+    });
+
+
+    /* ======================================
+       CONSOLE BRANDING
+    ====================================== */
+
+    console.info(
+        "%c VANTIX RADIO ",
+        "background:#0284c7;color:#ffffff;padding:8px 14px;font-weight:bold;border-radius:5px;"
+    );
+
+    console.info(
+        "Contact page initialized successfully."
+    );
 
 });
