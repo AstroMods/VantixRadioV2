@@ -1,0 +1,36 @@
+.discord-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border: 1px solid rgba(88, 101, 242, 0.35);
+    border-radius: 10px;
+    background: rgba(88, 101, 242, 0.12);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+.discord-link:hover {
+    background: #5865F2;
+    border-color: #5865F2;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(88, 101, 242, 0.25);
+}
+
+.discord-link-icon {
+    font-size: 16px;
+    transition: transform 0.25s ease;
+}
+
+.discord-link:hover .discord-link-icon {
+    transform: translate(2px, -2px);
+}
+
+.discord-link:focus-visible {
+    outline: 2px solid #5865F2;
+    outline-offset: 4px;
+}
