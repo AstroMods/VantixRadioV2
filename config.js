@@ -6,7 +6,7 @@ window.RADIO_CONFIG = {
   streamUrl: "https://broadcast.vyrixhosting.tech/listen/vantix_radio/radio.mp3",
   azuraCastBaseUrl: "https://radio-api.vyrixhosting.tech",
   stationId: "vantix_radio",
-  logo: "assets/logo.png",
+  logo: "assets/logo2.png",
   discordInvite: "https://vantixradio.online/discord",
   metadataRefreshMs: 15000,
   accentColor: "#258cff",
