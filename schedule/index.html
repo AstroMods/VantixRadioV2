@@ -1,237 +1,297 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>📻 Vantix Radio | Schedule & Presenters</title>
+    <title>Schedule & Presenters | Vantix Radio</title>
 
-<meta name="theme-color" content="#0EA5E9">
+    <meta name="description" content="Discover the Vantix Radio broadcast schedule, meet our presenters, and find out what's playing throughout the week.">
+    <meta name="theme-color" content="#080d18">
 
-<link
-    rel="icon"
-    type="image/png"
-    href="../assets/logo.png"
->
+    <link rel="icon" type="image/png" href="../assets/logo.png">
+    <link rel="stylesheet" href="css/app.css">
 
-<link rel="stylesheet" href="css/app.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
 <body>
 
-<!-- Animated Background -->
-<div class="background">
-
-    <div class="gradient-orb orb-1"></div>
-    <div class="gradient-orb orb-2"></div>
-    <div class="gradient-orb orb-3"></div>
-
-    <canvas id="particles"></canvas>
-
-</div>
-
-<!-- Header -->
-<header class="site-header">
-
-    <a href="../" class="logo-link">
-
-        <img
-            src="../assets/logo.png"
-            alt="Vantix Radio"
-        >
-
-        <span>Vantix Radio</span>
-
-    </a>
-
-    <div class="listener-counter">
-        📡 <span id="listenerCount">0</span> users online
+    <!-- Background -->
+    <div class="background">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <canvas id="particles"></canvas>
     </div>
 
-    <nav class="site-nav">
+    <!-- Navigation -->
+    <header class="site-header">
+        <div class="header-inner">
 
-        <a href="../">Home</a>
+            <a href="../" class="logo-link">
+                <img src="../assets/logo.png" alt="Vantix Radio Logo">
+                <span>VANTIX<span class="logo-accent">RADIO</span></span>
+            </a>
 
-        <a href="../about/">
-            About Us
-        </a>
+            <nav class="site-nav" id="siteNav">
+                <a href="../">Home</a>
+                <a href="../about/">About</a>
+                <a href="./" class="active">Schedule</a>
+                <a href="../contact/">Contact</a>
+                <a href="../partnerships/">Partnerships</a>
+                <a href="../hosting/">Vyrix Hosting</a>
+                <a href="../discord/" target="_blank" rel="noopener noreferrer">Discord <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </nav>
 
-        <a href="./" class="active">
-            Schedule
-        </a>
+            <div class="header-right">
+                <div class="listener-counter">
+                    <span class="live-dot"></span>
+                    <span id="listenerCount">0</span>
+                    <span>LISTENING</span>
+                </div>
 
-        <a href="../contact/">
-            Contact
-        </a>
+                <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation" aria-expanded="false">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
 
-        <a href="../partnerships/">Partnerships</a>
+        </div>
+    </header>
 
-        <a href="../hosting/">Vyrix Hosting</a>
+    <main>
 
-        <a
-            href="../discord/"
-            target="_blank"
-            rel="noopener noreferrer"
-        >
-            Discord
-        </a>
+        <!-- Hero -->
+        <section class="schedule-hero">
 
-    </nav>
+            <div class="hero-content">
 
-</header>
+                <div class="hero-label">
+                    <span class="live-dot"></span>
+                    THE VOICES OF VANTIX
+                </div>
 
-<!-- Hero -->
-<section class="schedule-hero">
+                <h1>
+                    YOUR RADIO.<br>
+                    <span>YOUR MOMENTS.</span>
+                </h1>
 
-    <img
-        class="hero-logo"
-        src="../assets/logo.png"
-        alt="Vantix Radio Logo"
-    >
-    
-    <h1>
-        Schedule & Presenters
-    </h1>
+                <p>
+                    Discover what's playing, explore our weekly programming,
+                    and get to know the voices behind Vantix Radio.
+                </p>
 
-    <p>
-        Meet the voices behind Vantix Radio and discover what's playing throughout the week.
-    </p>
+                <div class="hero-actions">
+                    <a href="#radio-content" class="primary-button">
+                        Explore Programming
+                        <i class="fa-solid fa-arrow-down"></i>
+                    </a>
 
-</section>
+                    <a href="../" class="secondary-button">
+                        <i class="fa-solid fa-radio"></i>
+                        Listen Live
+                    </a>
+                </div>
 
-<!-- Tabs -->
-<div class="tabs">
+            </div>
 
-    <button
-        class="tab-btn active"
-        data-tab="schedule"
-    >
-        📅 Schedule
-    </button>
+            <div class="hero-visual">
+                <div class="hero-logo-glow"></div>
 
-    <button
-        class="tab-btn"
-        data-tab="presenters"
-    >
-        🎙️ Presenters
-    </button>
+                <img src="../assets/logo.png" alt="Vantix Radio" class="hero-logo">
 
-</div>
+                <div class="soundwave">
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                </div>
 
-<!-- Content -->
-<div class="container">
+                <span class="hero-visual-caption">BROADCASTING THE SOUND OF VANTIX</span>
+            </div>
 
-    <div
-        id="schedule"
-        class="section active"
-    ></div>
+        </section>
 
-    <div
-        id="presenters"
-        class="section"
-    ></div>
+        <!-- Main Content -->
+        <section class="radio-content" id="radio-content">
 
-</div>
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">GET TO KNOW US</span>
+                    <h2>Behind the <span>Broadcast.</span></h2>
+                    <p>Everything happening on Vantix Radio, all in one place.</p>
+                </div>
+            </div>
 
-<!-- Footer -->
-<footer class="site-footer">
+            <!-- Tabs -->
+            <div class="tabs">
 
-    © <span id="year"></span>
-    Vantix Radio. All Rights Reserved.
+                <button class="tab-btn active" data-tab="schedule">
+                    <i class="fa-regular fa-calendar-days"></i>
+                    Schedule
+                </button>
 
-</footer>
+                <button class="tab-btn" data-tab="presenters">
+                    <i class="fa-solid fa-microphone-lines"></i>
+                    Presenters
+                </button>
 
-<!-- Scripts -->
-<script src="../config.js"></script>
-<script src="../js/site-player.js"></script>
-<script src="js/app.js"></script>
-<script src="../js/live.js"></script>
+            </div>
 
-<script>
-document.getElementById("year").textContent =
-    new Date().getFullYear();
-</script>
+            <!-- Dynamic Content -->
+            <div class="container">
 
-<!-- Optional particle background -->
-<script>
-const canvas = document.getElementById("particles");
+                <div id="schedule" class="section active"></div>
 
-if (canvas) {
+                <div id="presenters" class="section"></div>
 
-    const ctx = canvas.getContext("2d");
+            </div>
 
-    function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-    }
+        </section>
 
-    resize();
+        <!-- CTA -->
+        <section class="community-cta">
+            <div class="cta-content">
+                <span class="section-eyebrow">BE PART OF THE COMMUNITY</span>
+                <h2>More than just <span>music.</span></h2>
+                <p>Join the Vantix Radio community and stay connected with everything happening on and off the air.</p>
 
-    window.addEventListener("resize", resize);
+                <a href="../discord/" class="primary-button">
+                    Join Our Discord
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </section>
 
-    const particles = [];
+    </main>
 
-    for (let i = 0; i < 50; i++) {
+    <!-- Footer -->
+    <footer class="site-footer">
 
-        particles.push({
-            x: Math.random() * canvas.width,
-            y: Math.random() * canvas.height,
-            r: Math.random() * 2 + 1,
-            dx: (Math.random() - 0.5) * 0.3,
-            dy: (Math.random() - 0.5) * 0.3
+        <div class="footer-inner">
+
+            <a href="../" class="footer-brand">
+                <img src="../assets/logo.png" alt="">
+                <span>VANTIX RADIO</span>
+            </a>
+
+            <p>Bringing people together, one broadcast at a time.</p>
+
+            <div class="footer-bottom">
+                <span>© <span id="year"></span> Vantix Radio. All rights reserved.</span>
+                <span>Powered by <a href="https://vyrixsystems.dev" target="_blank" rel="noopener noreferrer">Vyrix Systems</a></span>
+            </div>
+
+        </div>
+
+    </footer>
+
+    <!-- Scripts -->
+    <script src="../config.js"></script>
+    <script src="../js/site-player.js"></script>
+    <script src="js/app.js"></script>
+    <script src="../js/live.js"></script>
+
+    <script>
+        document.getElementById("year").textContent = new Date().getFullYear();
+
+        // Mobile navigation
+        const mobileMenu = document.getElementById("mobileMenu");
+        const siteNav = document.getElementById("siteNav");
+
+        mobileMenu.addEventListener("click", () => {
+            const isOpen = siteNav.classList.toggle("open");
+            mobileMenu.setAttribute("aria-expanded", isOpen);
+            mobileMenu.innerHTML = isOpen
+                ? '<i class="fa-solid fa-xmark"></i>'
+                : '<i class="fa-solid fa-bars"></i>';
         });
 
-    }
-
-    function animate() {
-
-        ctx.clearRect(
-            0,
-            0,
-            canvas.width,
-            canvas.height
-        );
-
-        particles.forEach(p => {
-
-            p.x += p.dx;
-            p.y += p.dy;
-
-            if (p.x < 0 || p.x > canvas.width)
-                p.dx *= -1;
-
-            if (p.y < 0 || p.y > canvas.height)
-                p.dy *= -1;
-
-            ctx.beginPath();
-
-            ctx.arc(
-                p.x,
-                p.y,
-                p.r,
-                0,
-                Math.PI * 2
-            );
-
-            ctx.fillStyle =
-                "rgba(14,165,233,.4)";
-
-            ctx.fill();
-
+        // Close navigation after selecting a link
+        siteNav.querySelectorAll("a").forEach(link => {
+            link.addEventListener("click", () => {
+                siteNav.classList.remove("open");
+                mobileMenu.setAttribute("aria-expanded", "false");
+                mobileMenu.innerHTML = '<i class="fa-solid fa-bars"></i>';
+            });
         });
 
-        requestAnimationFrame(animate);
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(link => {
+            link.addEventListener("click", event => {
+                const target = document.querySelector(link.getAttribute("href"));
+                if (!target) return;
 
-    }
+                event.preventDefault();
+                target.scrollIntoView({ behavior: "smooth" });
+            });
+        });
 
-    animate();
-}
-</script>
+        // Animated particles
+        const canvas = document.getElementById("particles");
+        const ctx = canvas.getContext("2d");
+
+        let particles = [];
+        let animationFrame;
+
+        function resizeCanvas() {
+            const ratio = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = window.innerWidth * ratio;
+            canvas.height = window.innerHeight * ratio;
+
+            canvas.style.width = window.innerWidth + "px";
+            canvas.style.height = window.innerHeight + "px";
+
+            ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+            particles = Array.from({ length: 45 }, () => ({
+                x: Math.random() * window.innerWidth,
+                y: Math.random() * window.innerHeight,
+                r: Math.random() * 1.5 + 0.5,
+                dx: (Math.random() - 0.5) * 0.25,
+                dy: (Math.random() - 0.5) * 0.25
+            }));
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+            particles.forEach(p => {
+                p.x += p.dx;
+                p.y += p.dy;
+
+                if (p.x < 0 || p.x > window.innerWidth) p.dx *= -1;
+                if (p.y < 0 || p.y > window.innerHeight) p.dy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(14, 165, 233, 0.45)";
+                ctx.fill();
+            });
+
+            if (!document.hidden) {
+                animationFrame = requestAnimationFrame(animateParticles);
+            }
+        }
+
+        resizeCanvas();
+        animateParticles();
+
+        window.addEventListener("resize", resizeCanvas);
+
+        document.addEventListener("visibilitychange", () => {
+            cancelAnimationFrame(animationFrame);
+            if (!document.hidden) animateParticles();
+        });
+    </script>
 
 </body>
 </html>
