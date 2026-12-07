@@ -1,16 +1,58 @@
 {
-  "id": "./",
-  "name": "Vantix Radio",
-  "short_name": "Vantix",
-  "description": "Listen live to Vantix Radio.",
-  "start_url": "./",
-  "scope": "./",
+  "id": "/",
+  "name": "Vantix Radio | Live Music & Broadcasting",
+  "short_name": "Vantix Radio",
+  "description": "More than music. This is Vantix. Listen live to nonstop music, broadcasts, and your favorite sounds, anytime and anywhere.",
+  "lang": "en-US",
+  "dir": "ltr",
+
+  "start_url": "/",
+  "scope": "/",
+
   "display": "standalone",
-  "orientation": "portrait",
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
+
+  "orientation": "any",
+
   "background_color": "#101522",
   "theme_color": "#101522",
-  "categories": ["music", "entertainment"],
+
+  "categories": [
+    "music",
+    "entertainment",
+    "lifestyle"
+  ],
+
   "icons": [
-    { "src": "assets/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
-  ]
+    {
+      "src": "/assets/logo2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/logo2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/logo2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/logo2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+
+  "prefer_related_applications": false
 }
