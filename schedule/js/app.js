@@ -1,292 +1,229 @@
-/* =========================================================
-   VANTIX RADIO — SCHEDULE PAGE
-   Replace js/app.js with this file.
+/* ==========================================================
+   VANTIX RADIO — SCHEDULE / PRESENTERS
+   Edit the two data arrays below to update page content.
+========================================================== */
 
-   Edit scheduleData and presentersData below.
-   Keep ../js/live.js and ../js/site-player.js in your HTML.
-========================================================= */
-
-/* EDIT YOUR PROGRAMMING HERE */
+/* Add or remove days and shows here. */
 const scheduleData = [
     {
-        day: "Coming Soon",
+        day: "Monday",
+        label: "Weekly",
+        shows: [
+            {
+                time: "TBD",
+                title: "Vantix Radio",
+                presenter: "The Vantix Team",
+                description: "Your soundtrack throughout the day."
+            }
+        ]
+    },
+    {
+        day: "Wednesday",
+        label: "Coming up",
         shows: [
             {
                 time: "TBD",
                 title: "EMO NIGHT /w Vantix",
                 presenter: "Vantix Radio",
-                description: "More details about this broadcast will be announced soon."
+                description: "The songs you know, the memories you keep."
+            }
+        ]
+    },
+    {
+        day: "Friday",
+        label: "Coming up",
+        shows: [
+            {
+                time: "TBD",
+                title: "More music, more Vantix",
+                presenter: "Vantix Radio",
+                description: "Stay tuned for upcoming broadcast announcements."
             }
         ]
     }
 ];
 
-/* Add presenter profiles here. Example:
+/* Add presenter profiles here. Use image paths relative to this page.
+   Example:
+   {
+       name: "Vinnie",
+       role: "CEO",
+       bio: "A little introduction goes here.",
+       image: "../assets/presenters/vinnie.png"
+   }
+*/
 const presentersData = [
     {
-        name: "Presenter Name",
-        role: "Radio Presenter",
-        bio: "A short introduction about this presenter.",
-        image: "../assets/presenters/name.png"
+        name: "Vinnie",
+        role: "CEO",
+        bio: "Helping lead the Vantix Radio community."
+    },
+    {
+        name: "Laffy",
+        role: "COO",
+        bio: "Keeping things moving behind the scenes."
+    },
+    {
+        name: "Frost",
+        role: "Presenter",
+        bio: "Bringing the Vantix sound to the airwaves."
     }
 ];
-*/
-const presentersData = [];
 
 document.addEventListener("DOMContentLoaded", () => {
-    const $ = (selector, root = document) => root.querySelector(selector);
-    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-
-    /* Footer year */
-    const year = $("#year");
+    const byId = id => document.getElementById(id);
+    const year = byId("currentYear");
     if (year) year.textContent = new Date().getFullYear();
 
-    /* Mobile navigation */
-    const mobileMenu = $("#mobileMenu");
-    const siteNav = $("#siteNav");
-
-    const closeMenu = () => {
-        if (!mobileMenu || !siteNav) return;
-        siteNav.classList.remove("open");
-        mobileMenu.setAttribute("aria-expanded", "false");
-        mobileMenu.innerHTML = '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
-    };
-
-    if (mobileMenu && siteNav) {
-        mobileMenu.addEventListener("click", () => {
-            const open = siteNav.classList.toggle("open");
-            mobileMenu.setAttribute("aria-expanded", String(open));
-            mobileMenu.innerHTML = open
-                ? '<i class="fa-solid fa-xmark" aria-hidden="true"></i>'
-                : '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
-        });
-
-        $$("a", siteNav).forEach(link => link.addEventListener("click", closeMenu));
-
-        document.addEventListener("click", event => {
-            if (!siteNav.contains(event.target) && !mobileMenu.contains(event.target)) {
-                closeMenu();
-            }
-        });
-
-        document.addEventListener("keydown", event => {
-            if (event.key === "Escape") closeMenu();
-        });
-    }
-
-    /* Smooth in-page navigation */
-    $$('a[href^="#"]').forEach(link => {
-        link.addEventListener("click", event => {
-            const target = $(link.getAttribute("href"));
-            if (!target) return;
-            event.preventDefault();
-            target.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-    });
-
-    /* Schedule rendering */
-    const scheduleRoot = $("#schedule");
-    if (scheduleRoot) {
-        if (!Array.isArray(scheduleData) || scheduleData.length === 0) {
-            scheduleRoot.innerHTML = emptyState(
-                "fa-calendar-days",
-                "Schedule coming soon",
-                "We're putting the finishing touches on the Vantix Radio broadcast schedule. Check back soon."
-            );
-        } else {
-            scheduleRoot.innerHTML = `
-                <div class="schedule-grid">
-                    ${scheduleData.map(day => `
-                        <article class="schedule-day">
-                            <h3>${escapeHTML(day.day || "Upcoming")}</h3>
-                            ${(Array.isArray(day.shows) ? day.shows : []).map(show => `
-                                <div class="show-item">
-                                    <span class="show-time">${escapeHTML(show.time || "TBD")}</span>
-                                    <h4>${escapeHTML(show.title || "Untitled show")}</h4>
-                                    ${show.presenter ? `<p>With ${escapeHTML(show.presenter)}</p>` : ""}
-                                    ${show.description ? `<p>${escapeHTML(show.description)}</p>` : ""}
-                                </div>
-                            `).join("") || '<p class="show-item">No broadcasts listed yet.</p>'}
-                        </article>
-                    `).join("")}
-                </div>
-            `;
-        }
-    }
-
-    /* Presenter rendering */
-    const presentersRoot = $("#presenters");
-    if (presentersRoot) {
-        if (!Array.isArray(presentersData) || presentersData.length === 0) {
-            presentersRoot.innerHTML = emptyState(
-                "fa-microphone-lines",
-                "Meet the presenters soon",
-                "Presenter profiles will appear here as they are announced."
-            );
-        } else {
-            presentersRoot.innerHTML = `
-                <div class="presenter-grid">
-                    ${presentersData.map(person => {
-                        const initials = getInitials(person.name || "Vantix");
-                        const avatar = person.image
-                            ? `<img src="${escapeAttribute(person.image)}" alt="${escapeAttribute(person.name || "Presenter")}" loading="lazy">`
-                            : escapeHTML(initials);
-                        return `
-                            <article class="presenter-card">
-                                <div class="presenter-avatar">${avatar}</div>
-                                <h3>${escapeHTML(person.name || "Vantix Presenter")}</h3>
-                                <div class="presenter-role">${escapeHTML(person.role || "Presenter")}</div>
-                                ${person.bio ? `<p>${escapeHTML(person.bio)}</p>` : ""}
-                            </article>
-                        `;
-                    }).join("")}
-                </div>
-            `;
-        }
-    }
-
-    /* Tabs */
-    const tabButtons = $$(".tab-btn");
-    const sections = $$(".section");
-
-    function activateTab(tabName, moveFocus = false) {
-        tabButtons.forEach(button => {
-            const selected = button.dataset.tab === tabName;
-            button.classList.toggle("active", selected);
-            button.setAttribute("aria-selected", String(selected));
-            button.setAttribute("tabindex", selected ? "0" : "-1");
-            if (selected && moveFocus) button.focus();
-        });
-
-        sections.forEach(section => {
-            const selected = section.id === tabName;
-            section.classList.toggle("active", selected);
-            section.hidden = !selected;
-        });
-    }
-
-    tabButtons.forEach((button, index) => {
-        button.setAttribute("role", "tab");
-        button.setAttribute("aria-controls", button.dataset.tab);
-        button.addEventListener("click", () => activateTab(button.dataset.tab));
-
-        button.addEventListener("keydown", event => {
-            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-            event.preventDefault();
-            let next = index;
-            if (event.key === "ArrowRight") next = (index + 1) % tabButtons.length;
-            if (event.key === "ArrowLeft") next = (index - 1 + tabButtons.length) % tabButtons.length;
-            if (event.key === "Home") next = 0;
-            if (event.key === "End") next = tabButtons.length - 1;
-            activateTab(tabButtons[next].dataset.tab, true);
-        });
-    });
-
-    sections.forEach(section => {
-        section.setAttribute("role", "tabpanel");
-        section.setAttribute("aria-live", "polite");
-    });
-
-    if (tabButtons.length) {
-        const initial = tabButtons.find(button => button.classList.contains("active")) || tabButtons[0];
-        activateTab(initial.dataset.tab);
-    }
-
-    /* Lightweight animated background particles */
-    initParticles();
+    setupNavigation();
+    setupTabs();
+    renderSchedule(byId("scheduleGrid"));
+    renderPresenters(byId("presenterGrid"));
 });
 
-/* Safe HTML helpers */
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, character => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    })[character]);
+function setupNavigation() {
+    const toggle = document.getElementById("menuToggle");
+    const nav = document.getElementById("siteNav");
+    if (!toggle || !nav) return;
+
+    const close = () => {
+        nav.classList.remove("open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Open navigation");
+        toggle.innerHTML = '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
+    };
+
+    toggle.addEventListener("click", () => {
+        const isOpen = nav.classList.toggle("open");
+        toggle.setAttribute("aria-expanded", String(isOpen));
+        toggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+        toggle.innerHTML = isOpen
+            ? '<i class="fa-solid fa-xmark" aria-hidden="true"></i>'
+            : '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
+    });
+
+    nav.querySelectorAll("a").forEach(link => link.addEventListener("click", close));
+    document.addEventListener("click", event => {
+        if (!nav.contains(event.target) && !toggle.contains(event.target)) close();
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") close();
+    });
+    window.addEventListener("resize", () => {
+        if (window.innerWidth > 720) close();
+    }, { passive: true });
 }
 
-function escapeAttribute(value) {
-    return escapeHTML(value);
+function setupTabs() {
+    const tabs = [...document.querySelectorAll(".tab-button")];
+    const panels = [...document.querySelectorAll(".tab-panel")];
+    if (!tabs.length || !panels.length) return;
+
+    function activate(tab, focus = false) {
+        const targetId = tab.dataset.tab;
+        tabs.forEach(item => {
+            const selected = item === tab;
+            item.classList.toggle("active", selected);
+            item.setAttribute("aria-selected", String(selected));
+            item.tabIndex = selected ? 0 : -1;
+            if (selected && focus) item.focus();
+        });
+        panels.forEach(panel => {
+            const selected = panel.id === targetId;
+            panel.hidden = !selected;
+            panel.classList.toggle("active", selected);
+        });
+    }
+
+    tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => activate(tab));
+        tab.addEventListener("keydown", event => {
+            let next = index;
+            if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+            else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+            else if (event.key === "Home") next = 0;
+            else if (event.key === "End") next = tabs.length - 1;
+            else return;
+            event.preventDefault();
+            activate(tabs[next], true);
+        });
+    });
 }
 
-function getInitials(name) {
-    return String(name).trim().split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase();
+function renderSchedule(root) {
+    if (!root) return;
+    if (!Array.isArray(scheduleData) || scheduleData.length === 0) {
+        root.innerHTML = emptyState("fa-calendar-days", "Schedule coming soon", "Broadcast details will be posted here as they're announced.");
+        return;
+    }
+
+    root.innerHTML = scheduleData.map(day => {
+        const shows = Array.isArray(day.shows) ? day.shows : [];
+        return `
+            <article class="schedule-card">
+                <div class="schedule-day">
+                    <h4>${escapeHTML(day.day || "Upcoming")}</h4>
+                    <span class="day-label">${escapeHTML(day.label || "Vantix Radio")}</span>
+                </div>
+                <div class="show-list">
+                    ${shows.length ? shows.map(show => `
+                        <div class="show-item">
+                            <span class="show-time">${escapeHTML(show.time || "Time TBA")}</span>
+                            <span class="show-title">${escapeHTML(show.title || "Vantix Radio")}</span>
+                            ${show.presenter ? `<span class="show-presenter">With ${escapeHTML(show.presenter)}</span>` : ""}
+                            ${show.description ? `<span class="show-description">${escapeHTML(show.description)}</span>` : ""}
+                        </div>
+                    `).join("") : '<div class="show-item"><span class="show-description">No shows announced yet.</span></div>'}
+                </div>
+            </article>
+        `;
+    }).join("");
 }
 
-function emptyState(icon, heading, message) {
+function renderPresenters(root) {
+    if (!root) return;
+    if (!Array.isArray(presentersData) || presentersData.length === 0) {
+        root.innerHTML = emptyState("fa-microphone-lines", "Presenter profiles coming soon", "Meet the voices behind Vantix Radio here.");
+        return;
+    }
+
+    root.innerHTML = presentersData.map(person => {
+        const name = person.name || "Vantix Presenter";
+        const avatar = person.image
+            ? `<img src="${escapeAttribute(person.image)}" alt="${escapeAttribute(name)}" loading="lazy">`
+            : escapeHTML(getInitials(name));
+        return `
+            <article class="presenter-card">
+                <div class="presenter-avatar">${avatar}</div>
+                <h4>${escapeHTML(name)}</h4>
+                <span class="presenter-role">${escapeHTML(person.role || "Presenter")}</span>
+                ${person.bio ? `<p class="presenter-bio">${escapeHTML(person.bio)}</p>` : ""}
+            </article>
+        `;
+    }).join("");
+}
+
+function emptyState(icon, title, description) {
     return `
         <div class="empty-state">
             <i class="fa-solid ${icon}" aria-hidden="true"></i>
-            <h3>${escapeHTML(heading)}</h3>
-            <p>${escapeHTML(message)}</p>
+            <h4>${escapeHTML(title)}</h4>
+            <p>${escapeHTML(description)}</p>
         </div>
     `;
 }
 
-/* Particle animation is paused when the tab is hidden and reduced for mobile. */
-function initParticles() {
-    const canvas = document.getElementById("particles");
-    if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+function getInitials(name) {
+    return String(name).trim().split(/\s+/).slice(0, 2)
+        .map(part => part.charAt(0)).join("").toUpperCase();
+}
 
-    const context = canvas.getContext("2d");
-    if (!context) return;
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+}
 
-    const mobile = window.matchMedia("(max-width: 600px)").matches;
-    const particleCount = mobile ? 18 : 42;
-    let particles = [];
-    let frame = null;
-    let width = 0;
-    let height = 0;
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-
-    function resize() {
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = Math.floor(width * pixelRatio);
-        canvas.height = Math.floor(height * pixelRatio);
-        canvas.style.width = `${width}px`;
-        canvas.style.height = `${height}px`;
-        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-
-        particles = Array.from({ length: particleCount }, () => ({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            radius: Math.random() * 1.35 + .45,
-            dx: (Math.random() - .5) * .22,
-            dy: (Math.random() - .5) * .22
-        }));
-    }
-
-    function draw() {
-        context.clearRect(0, 0, width, height);
-        for (const particle of particles) {
-            particle.x += particle.dx;
-            particle.y += particle.dy;
-
-            if (particle.x < 0 || particle.x > width) particle.dx *= -1;
-            if (particle.y < 0 || particle.y > height) particle.dy *= -1;
-
-            context.beginPath();
-            context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-            context.fillStyle = "rgba(14, 165, 233, 0.48)";
-            context.fill();
-        }
-
-        if (!document.hidden) frame = requestAnimationFrame(draw);
-    }
-
-    function start() {
-        if (frame === null && !document.hidden) draw();
-    }
-
-    function stop() {
-        if (frame !== null) cancelAnimationFrame(frame);
-        frame = null;
-    }
-
-    resize();
-    start();
-    window.addEventListener("resize", resize, { passive: true });
-    document.addEventListener("visibilitychange", () => {
-        if (document.hidden) stop();
-        else start();
-    });
+function escapeAttribute(value) {
+    return escapeHTML(value);
 }
