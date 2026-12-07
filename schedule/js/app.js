@@ -1,273 +1,292 @@
+/* =========================================================
+   VANTIX RADIO — SCHEDULE PAGE
+   Replace js/app.js with this file.
 
-/* =====================================================
-   VANTIX RADIO
-   SCHEDULE & PRESENTER CONFIGURATION
+   Edit scheduleData and presentersData below.
+   Keep ../js/live.js and ../js/site-player.js in your HTML.
+========================================================= */
 
-   EDIT YOUR DATA IN THE SECTIONS BELOW
-===================================================== */
-
-
-/* =========================
-   📅 SCHEDULE
-========================= */
-
+/* EDIT YOUR PROGRAMMING HERE */
 const scheduleData = [
     {
-        time: "TBD",
-        title: "EMO NIGHT /w Vantix",
-        description: "Your favorite emo anthems, alternative hits, and nostalgic classics.",
-        category: "SPECIAL BROADCAST"
+        day: "Coming Soon",
+        shows: [
+            {
+                time: "TBD",
+                title: "EMO NIGHT /w Vantix",
+                presenter: "Vantix Radio",
+                description: "More details about this broadcast will be announced soon."
+            }
+        ]
     }
 ];
 
-
-/* =========================
-   🎙️ PRESENTERS
-========================= */
-
+/* Add presenter profiles here. Example:
 const presentersData = [
     {
-        name: "Vinnie",
-        role: "Chief Executive Officer",
-        image: "https://cdn.discordapp.com/avatars/1078071377401221252/defc69405a475bf27da54e589f9c09f6.png"
-    },
-    {
-        name: "Ψ 𝙉𝟭𝙩𝙧𝙤𝙭𝙮™ ﾂ",
-        role: "Director of Networking",
-        image: "https://cdn.discordapp.com/avatars/1367987704008282223/6f654418262eb8735de741d9e6bca333.webp"
+        name: "Presenter Name",
+        role: "Radio Presenter",
+        bio: "A short introduction about this presenter.",
+        image: "../assets/presenters/name.png"
     }
 ];
-
-
-/* =====================================================
-   RENDER HELPERS
-===================================================== */
-
-function createElement(tag, className, text) {
-    const element = document.createElement(tag);
-
-    if (className) {
-        element.className = className;
-    }
-
-    if (text !== undefined) {
-        element.textContent = text;
-    }
-
-    return element;
-}
-
-
-/* =====================================================
-   📅 SCHEDULE RENDERING
-===================================================== */
-
-function loadSchedule() {
-
-    const container = document.getElementById("schedule");
-
-    if (!container) return;
-
-    container.replaceChildren();
-
-    if (!scheduleData.length) {
-
-        const empty = createElement(
-            "div",
-            "empty-state",
-            "No scheduled broadcasts are currently available. Check back soon!"
-        );
-
-        container.appendChild(empty);
-        return;
-    }
-
-    const grid = createElement("div", "schedule-grid");
-
-    scheduleData.forEach(show => {
-
-        const card = createElement("article", "card schedule-card");
-
-        const icon = createElement("div", "schedule-icon");
-        icon.innerHTML = '<i class="fa-solid fa-radio"></i>';
-
-        const category = createElement(
-            "div",
-            "schedule-category",
-            show.category || "UPCOMING BROADCAST"
-        );
-
-        const title = createElement(
-            "h3",
-            "schedule-title",
-            show.title
-        );
-
-        const description = createElement(
-            "p",
-            "schedule-description",
-            show.description || "Tune in to Vantix Radio for this broadcast."
-        );
-
-        const time = createElement(
-            "div",
-            "time",
-            show.time
-        );
-
-        card.append(icon, category, title, description, time);
-
-        grid.appendChild(card);
-
-    });
-
-    container.appendChild(grid);
-}
-
-
-/* =====================================================
-   🎙️ PRESENTER RENDERING
-===================================================== */
-
-function loadPresenters() {
-
-    const container = document.getElementById("presenters");
-
-    if (!container) return;
-
-    container.replaceChildren();
-
-    if (!presentersData.length) {
-
-        const empty = createElement(
-            "div",
-            "empty-state",
-            "Our presenter lineup is being updated. Check back soon!"
-        );
-
-        container.appendChild(empty);
-        return;
-    }
-
-    const grid = createElement("div", "grid presenter-grid");
-
-    presentersData.forEach(presenter => {
-
-        const card = createElement("article", "presenter");
-
-        const avatarWrapper = createElement("div", "avatar-wrapper");
-
-        const avatar = document.createElement("img");
-
-        avatar.className = "avatar";
-        avatar.src = presenter.image;
-        avatar.alt = `${presenter.name} - Vantix Radio`;
-        avatar.loading = "lazy";
-        avatar.decoding = "async";
-
-        avatar.referrerPolicy = "no-referrer";
-
-        avatar.onerror = () => {
-            avatar.onerror = null;
-            avatar.src = "../assets/logo.png";
-        };
-
-        const badge = createElement("span", "presenter-badge");
-        badge.innerHTML = '<i class="fa-solid fa-microphone"></i> VANTIX RADIO';
-
-        const name = createElement(
-            "h3",
-            "name",
-            presenter.name
-        );
-
-        const role = createElement(
-            "p",
-            "role",
-            presenter.role
-        );
-
-        avatarWrapper.append(avatar, badge);
-
-        card.append(
-            avatarWrapper,
-            name,
-            role
-        );
-
-        grid.appendChild(card);
-
-    });
-
-    container.appendChild(grid);
-}
-
-
-/* =====================================================
-   TABS SYSTEM
-===================================================== */
-
-function initializeTabs() {
-
-    const buttons = document.querySelectorAll(".tab-btn");
-    const sections = document.querySelectorAll(".section");
-
-    if (!buttons.length || !sections.length) return;
-
-    buttons.forEach(button => {
-
-        button.addEventListener("click", () => {
-
-            const targetId = button.dataset.tab;
-            const targetSection = document.getElementById(targetId);
-
-            if (!targetSection) return;
-
-            buttons.forEach(btn => {
-                btn.classList.remove("active");
-                btn.setAttribute("aria-selected", "false");
-            });
-
-            sections.forEach(section => {
-                section.classList.remove("active");
-            });
-
-            button.classList.add("active");
-            button.setAttribute("aria-selected", "true");
-
-            targetSection.classList.add("active");
-
+*/
+const presentersData = [];
+
+document.addEventListener("DOMContentLoaded", () => {
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+    /* Footer year */
+    const year = $("#year");
+    if (year) year.textContent = new Date().getFullYear();
+
+    /* Mobile navigation */
+    const mobileMenu = $("#mobileMenu");
+    const siteNav = $("#siteNav");
+
+    const closeMenu = () => {
+        if (!mobileMenu || !siteNav) return;
+        siteNav.classList.remove("open");
+        mobileMenu.setAttribute("aria-expanded", "false");
+        mobileMenu.innerHTML = '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
+    };
+
+    if (mobileMenu && siteNav) {
+        mobileMenu.addEventListener("click", () => {
+            const open = siteNav.classList.toggle("open");
+            mobileMenu.setAttribute("aria-expanded", String(open));
+            mobileMenu.innerHTML = open
+                ? '<i class="fa-solid fa-xmark" aria-hidden="true"></i>'
+                : '<i class="fa-solid fa-bars" aria-hidden="true"></i>';
         });
 
+        $$("a", siteNav).forEach(link => link.addEventListener("click", closeMenu));
+
+        document.addEventListener("click", event => {
+            if (!siteNav.contains(event.target) && !mobileMenu.contains(event.target)) {
+                closeMenu();
+            }
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") closeMenu();
+        });
+    }
+
+    /* Smooth in-page navigation */
+    $$('a[href^="#"]').forEach(link => {
+        link.addEventListener("click", event => {
+            const target = $(link.getAttribute("href"));
+            if (!target) return;
+            event.preventDefault();
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
     });
 
+    /* Schedule rendering */
+    const scheduleRoot = $("#schedule");
+    if (scheduleRoot) {
+        if (!Array.isArray(scheduleData) || scheduleData.length === 0) {
+            scheduleRoot.innerHTML = emptyState(
+                "fa-calendar-days",
+                "Schedule coming soon",
+                "We're putting the finishing touches on the Vantix Radio broadcast schedule. Check back soon."
+            );
+        } else {
+            scheduleRoot.innerHTML = `
+                <div class="schedule-grid">
+                    ${scheduleData.map(day => `
+                        <article class="schedule-day">
+                            <h3>${escapeHTML(day.day || "Upcoming")}</h3>
+                            ${(Array.isArray(day.shows) ? day.shows : []).map(show => `
+                                <div class="show-item">
+                                    <span class="show-time">${escapeHTML(show.time || "TBD")}</span>
+                                    <h4>${escapeHTML(show.title || "Untitled show")}</h4>
+                                    ${show.presenter ? `<p>With ${escapeHTML(show.presenter)}</p>` : ""}
+                                    ${show.description ? `<p>${escapeHTML(show.description)}</p>` : ""}
+                                </div>
+                            `).join("") || '<p class="show-item">No broadcasts listed yet.</p>'}
+                        </article>
+                    `).join("")}
+                </div>
+            `;
+        }
+    }
+
+    /* Presenter rendering */
+    const presentersRoot = $("#presenters");
+    if (presentersRoot) {
+        if (!Array.isArray(presentersData) || presentersData.length === 0) {
+            presentersRoot.innerHTML = emptyState(
+                "fa-microphone-lines",
+                "Meet the presenters soon",
+                "Presenter profiles will appear here as they are announced."
+            );
+        } else {
+            presentersRoot.innerHTML = `
+                <div class="presenter-grid">
+                    ${presentersData.map(person => {
+                        const initials = getInitials(person.name || "Vantix");
+                        const avatar = person.image
+                            ? `<img src="${escapeAttribute(person.image)}" alt="${escapeAttribute(person.name || "Presenter")}" loading="lazy">`
+                            : escapeHTML(initials);
+                        return `
+                            <article class="presenter-card">
+                                <div class="presenter-avatar">${avatar}</div>
+                                <h3>${escapeHTML(person.name || "Vantix Presenter")}</h3>
+                                <div class="presenter-role">${escapeHTML(person.role || "Presenter")}</div>
+                                ${person.bio ? `<p>${escapeHTML(person.bio)}</p>` : ""}
+                            </article>
+                        `;
+                    }).join("")}
+                </div>
+            `;
+        }
+    }
+
+    /* Tabs */
+    const tabButtons = $$(".tab-btn");
+    const sections = $$(".section");
+
+    function activateTab(tabName, moveFocus = false) {
+        tabButtons.forEach(button => {
+            const selected = button.dataset.tab === tabName;
+            button.classList.toggle("active", selected);
+            button.setAttribute("aria-selected", String(selected));
+            button.setAttribute("tabindex", selected ? "0" : "-1");
+            if (selected && moveFocus) button.focus();
+        });
+
+        sections.forEach(section => {
+            const selected = section.id === tabName;
+            section.classList.toggle("active", selected);
+            section.hidden = !selected;
+        });
+    }
+
+    tabButtons.forEach((button, index) => {
+        button.setAttribute("role", "tab");
+        button.setAttribute("aria-controls", button.dataset.tab);
+        button.addEventListener("click", () => activateTab(button.dataset.tab));
+
+        button.addEventListener("keydown", event => {
+            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+            event.preventDefault();
+            let next = index;
+            if (event.key === "ArrowRight") next = (index + 1) % tabButtons.length;
+            if (event.key === "ArrowLeft") next = (index - 1 + tabButtons.length) % tabButtons.length;
+            if (event.key === "Home") next = 0;
+            if (event.key === "End") next = tabButtons.length - 1;
+            activateTab(tabButtons[next].dataset.tab, true);
+        });
+    });
+
+    sections.forEach(section => {
+        section.setAttribute("role", "tabpanel");
+        section.setAttribute("aria-live", "polite");
+    });
+
+    if (tabButtons.length) {
+        const initial = tabButtons.find(button => button.classList.contains("active")) || tabButtons[0];
+        activateTab(initial.dataset.tab);
+    }
+
+    /* Lightweight animated background particles */
+    initParticles();
+});
+
+/* Safe HTML helpers */
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
 }
 
-
-/* =====================================================
-   INITIALIZATION
-===================================================== */
-
-function initializeVantixSchedule() {
-
-    loadSchedule();
-    loadPresenters();
-    initializeTabs();
-
-    console.log("[Vantix Radio] Schedule and presenters loaded.");
-
+function escapeAttribute(value) {
+    return escapeHTML(value);
 }
 
-if (document.readyState === "loading") {
+function getInitials(name) {
+    return String(name).trim().split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase();
+}
 
-    document.addEventListener(
-        "DOMContentLoaded",
-        initializeVantixSchedule,
-        { once: true }
-    );
+function emptyState(icon, heading, message) {
+    return `
+        <div class="empty-state">
+            <i class="fa-solid ${icon}" aria-hidden="true"></i>
+            <h3>${escapeHTML(heading)}</h3>
+            <p>${escapeHTML(message)}</p>
+        </div>
+    `;
+}
 
-} else {
+/* Particle animation is paused when the tab is hidden and reduced for mobile. */
+function initParticles() {
+    const canvas = document.getElementById("particles");
+    if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    initializeVantixSchedule();
+    const context = canvas.getContext("2d");
+    if (!context) return;
 
+    const mobile = window.matchMedia("(max-width: 600px)").matches;
+    const particleCount = mobile ? 18 : 42;
+    let particles = [];
+    let frame = null;
+    let width = 0;
+    let height = 0;
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * pixelRatio);
+        canvas.height = Math.floor(height * pixelRatio);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+        particles = Array.from({ length: particleCount }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            radius: Math.random() * 1.35 + .45,
+            dx: (Math.random() - .5) * .22,
+            dy: (Math.random() - .5) * .22
+        }));
+    }
+
+    function draw() {
+        context.clearRect(0, 0, width, height);
+        for (const particle of particles) {
+            particle.x += particle.dx;
+            particle.y += particle.dy;
+
+            if (particle.x < 0 || particle.x > width) particle.dx *= -1;
+            if (particle.y < 0 || particle.y > height) particle.dy *= -1;
+
+            context.beginPath();
+            context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+            context.fillStyle = "rgba(14, 165, 233, 0.48)";
+            context.fill();
+        }
+
+        if (!document.hidden) frame = requestAnimationFrame(draw);
+    }
+
+    function start() {
+        if (frame === null && !document.hidden) draw();
+    }
+
+    function stop() {
+        if (frame !== null) cancelAnimationFrame(frame);
+        frame = null;
+    }
+
+    resize();
+    start();
+    window.addEventListener("resize", resize, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stop();
+        else start();
+    });
 }
