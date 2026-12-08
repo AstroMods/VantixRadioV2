@@ -2,51 +2,470 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d18">
+<meta name="robots" content="noindex,nofollow">
 
-<title>Vantix Radio - Maintenance</title>
+<title>Temporarily Unavailable | Vantix Radio</title>
 
-<link rel="icon" type="image/png"
-href="assets/logo.png">
+<link rel="icon" href="/assets/logo.png">
 
-<link rel="stylesheet" href="css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #080d18;
+    --blue: #0ea5e9;
+    --cyan: #38bdf8;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --red: #fb7185;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 25px 18px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, sans-serif;
+    overflow-x: hidden;
+    position: relative;
+    isolation: isolate;
+}
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    width: 550px;
+    height: 550px;
+    border-radius: 50%;
+    filter: blur(130px);
+    opacity: .14;
+    z-index: -1;
+    pointer-events: none;
+}
+
+body::before {
+    background: #0284c7;
+    top: -300px;
+    left: -200px;
+}
+
+body::after {
+    background: #4f46e5;
+    right: -300px;
+    bottom: -300px;
+}
+
+.grid {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        linear-gradient(rgba(148,163,184,.025) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(148,163,184,.025) 1px,transparent 1px);
+    background-size: 55px 55px;
+    mask-image: linear-gradient(to bottom,black,transparent);
+}
+
+.wrapper {
+    width: 100%;
+    max-width: 590px;
+    animation: enter .7s ease both;
+}
+
+@keyframes enter {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.brand {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.brand img {
+    width: 43px;
+    height: 43px;
+    object-fit: contain;
+}
+
+.brand span {
+    font-family: Orbitron, sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 2px;
+}
+
+.brand span b {
+    color: var(--cyan);
+}
+
+.card {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 45px 42px 30px;
+    border: 1px solid rgba(56,189,248,.17);
+    border-radius: 24px;
+    background: linear-gradient(145deg,rgba(17,29,49,.97),rgba(9,16,29,.97));
+    box-shadow: 0 30px 100px rgba(0,0,0,.4),
+                0 0 60px rgba(14,165,233,.06);
+    backdrop-filter: blur(20px);
+}
+
+.card::before {
+    content: "";
+    position: absolute;
+    height: 1px;
+    left: 15%;
+    right: 15%;
+    top: 0;
+    background: linear-gradient(90deg,transparent,var(--cyan),transparent);
+}
+
+.icon {
+    width: 94px;
+    height: 94px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 27px;
+    border-radius: 27px;
+    background: rgba(251,113,133,.07);
+    border: 1px solid rgba(251,113,133,.2);
+    box-shadow: 0 0 45px rgba(251,113,133,.07);
+}
+
+.icon svg {
+    width: 45px;
+    height: 45px;
+    fill: none;
+    stroke: var(--red);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.eyebrow {
+    color: var(--cyan);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+}
+
+h1 {
+    font-size: clamp(29px,5vw,38px);
+    letter-spacing: -1.5px;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+h1 span {
+    color: var(--cyan);
+}
+
+.description {
+    max-width: 430px;
+    margin: 0 auto;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 25px 0;
+    padding: 10px 15px;
+    border: 1px solid rgba(251,113,133,.18);
+    border-radius: 50px;
+    background: rgba(251,113,133,.07);
+    color: #fda4af;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 12px var(--red);
+    animation: pulse 1.8s infinite;
+}
+
+@keyframes pulse {
+    50% { opacity: .35; }
+}
+
+.info {
+    padding: 20px;
+    text-align: left;
+    background: rgba(3,10,22,.55);
+    border: 1px solid rgba(148,163,184,.1);
+    border-radius: 14px;
+    margin-bottom: 20px;
+}
+
+.info-title {
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    margin-bottom: 15px;
+}
+
+.line {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 11px 0;
+    border-bottom: 1px solid rgba(148,163,184,.08);
+    font-size: 11px;
+}
+
+.line:last-child {
+    border: 0;
+    padding-bottom: 0;
+}
+
+.line span:first-child {
+    color: #8493a9;
+}
+
+.line span:last-child {
+    color: #e2e8f0;
+    font-weight: 600;
+    text-align: right;
+}
+
+.line .offline {
+    color: #fda4af !important;
+}
+
+.line .code {
+    color: var(--cyan) !important;
+    font-family: monospace;
+}
+
+.notice {
+    padding: 17px;
+    border-radius: 12px;
+    text-align: left;
+    background: rgba(14,165,233,.055);
+    border: 1px solid rgba(14,165,233,.13);
+    margin-bottom: 23px;
+}
+
+.notice strong {
+    display: block;
+    color: var(--cyan);
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.notice p {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 15px;
+    border-radius: 11px;
+    background: linear-gradient(110deg,#0284c7,#0ea5e9);
+    color: white;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 8px 25px rgba(14,165,233,.18);
+    transition: .25s;
+}
+
+.button:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.12);
+}
+
+.button svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+
+.support {
+    display: inline-block;
+    margin-top: 17px;
+    color: #94a3b8;
+    font-size: 11px;
+    text-decoration: none;
+}
+
+.support:hover {
+    color: var(--cyan);
+}
+
+.footer {
+    border-top: 1px solid rgba(148,163,184,.09);
+    margin-top: 25px;
+    padding-top: 20px;
+    color: #64748b;
+    font-size: 10px;
+    line-height: 2;
+}
+
+.footer strong {
+    color: #94a3b8;
+}
+
+@media(max-width:550px) {
+    .card {
+        padding: 35px 22px 25px;
+    }
+
+    .icon {
+        width: 82px;
+        height: 82px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>
 </head>
+
 <body>
 
-<div class="background"></div>
+<div class="grid"></div>
 
-<div class="maintenance-card">
+<main class="wrapper">
 
-    <div class="live-badge">
-        <span class="live-dot"></span>
-        TEMPORARILY OFFLINE
+    <div class="brand">
+        <img src="/assets/logo.png" alt="Vantix Radio">
+        <span>VANTIX<b>RADIO</b></span>
     </div>
 
-    <img
-        class="station-logo"
-        src="assets/logo.png"
-        alt="Vantix Radio Logo">
+    <section class="card">
 
-    <h1>We'll Be Back Soon</h1>
+        <div class="icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12h3l3-9 5 18 3-9h6"/>
+                <path d="M4 4l16 16"/>
+            </svg>
+        </div>
 
-    <p class="subtitle">
-        Vantix Radio is currently undergoing scheduled maintenance.
-        We're working to improve the experience and will return shortly.
-    </p>
+        <div class="eyebrow">Broadcast System / Service Notice</div>
 
-    <div class="status-box">
-        🔧 Maintenance In Progress
-    </div>
+        <h1>We'll Be <span>Back Soon.</span></h1>
 
-    <a
-        class="discord-btn"
-        href="https://discord.com/invite/YaaEnHTSvk"
-        target="_blank"
-        rel="noopener noreferrer">
-        Join Discord For Updates
-    </a>
+        <p class="description">
+            Our broadcasting service is temporarily unavailable.
+            We're working to restore the connection and get your
+            soundtrack playing again as soon as possible.
+        </p>
 
-</div>
+        <div class="status">
+            <span class="dot"></span>
+            BROADCAST SERVICE UNAVAILABLE
+        </div>
+
+        <div class="info">
+
+            <div class="info-title">Service Diagnostics</div>
+
+            <div class="line">
+                <span>Platform</span>
+                <span>Vantix Radio</span>
+            </div>
+
+            <div class="line">
+                <span>Broadcast Provider</span>
+                <span>AzuraCast</span>
+            </div>
+
+            <div class="line">
+                <span>Service Status</span>
+                <span class="offline">Unavailable</span>
+            </div>
+
+            <div class="line">
+                <span>Reference</span>
+                <span class="code">VR-BROADCAST-503</span>
+            </div>
+
+        </div>
+
+        <div class="notice">
+            <strong>What's happening?</strong>
+            <p>
+                We are currently unable to establish a connection
+                with our broadcast server, or the Vantix Radio
+                station is reporting offline. This may be caused
+                by maintenance, a temporary interruption, or
+                an unexpected server issue.
+            </p>
+        </div>
+
+        <a class="button" href="https://vantixradio.online">
+            <svg viewBox="0 0 24 24">
+                <path d="M3 12a9 9 0 1 0 9-9"/>
+                <path d="M3 3v6h6"/>
+            </svg>
+            Retry Vantix Radio
+        </a>
+
+        <a class="support"
+           href="https://discord.com/invite/YaaEnHTSvk"
+           target="_blank"
+           rel="noopener noreferrer">
+            Join our Discord for service updates ↗
+        </a>
+
+        <footer class="footer">
+            <strong>VANTIX RADIO</strong> · Your soundtrack, your station.
+            <br>
+            © <span id="year">2026</span> Vantix Radio. All rights reserved.
+        </footer>
+
+    </section>
+
+</main>
+
+<script>
+document.getElementById("year").textContent =
+    new Date().getFullYear();
+</script>
 
 </body>
 </html>
