@@ -3,135 +3,649 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
 
-<title>Region Locked | Vantix Radio</title>
+<title>Region Restricted | Vantix Radio</title>
+
+<meta name="description" content="Vantix Radio is currently unavailable in your region. Learn more about regional availability and access restrictions.">
+<meta name="robots" content="noindex, nofollow">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
+:root {
+    --bg: #080d18;
+    --surface: rgba(15, 24, 42, .82);
+    --surface-light: rgba(255,255,255,.035);
+    --blue: #0ea5e9;
+    --blue-light: #38bdf8;
+    --blue-glow: rgba(14,165,233,.24);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: rgba(56,189,248,.16);
+    --danger: #fb7185;
 }
 
-body{
-    font-family:Arial,Helvetica,sans-serif;
-    background:#090b14;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 35px 20px;
+    overflow-x: hidden;
+    position: relative;
+    isolation: isolate;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+}
+
+/* Ambient background */
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    width: 650px;
+    height: 650px;
+    border-radius: 50%;
+    filter: blur(130px);
+    opacity: .15;
+    pointer-events: none;
+    z-index: -1;
+    animation: ambient 12s ease-in-out infinite alternate;
+}
+
+body::before {
+    background: #0284c7;
+    top: -350px;
+    left: -250px;
+}
+
+body::after {
+    background: #4f46e5;
+    right: -350px;
+    bottom: -350px;
+    animation-delay: -6s;
+}
+
+@keyframes ambient {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(60px, 45px) scale(1.15); }
+}
+
+.grid {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image:
-        radial-gradient(circle at top,#1d4ed8 0%,transparent 40%),
-        radial-gradient(circle at bottom,#312e81 0%,transparent 45%);
-    color:#fff;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    height:100vh;
-    overflow:hidden;
+        linear-gradient(rgba(148,163,184,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,.025) 1px, transparent 1px);
+    background-size: 55px 55px;
+    mask-image: linear-gradient(to bottom, black, transparent 85%);
 }
 
-.card{
-    width:90%;
-    max-width:700px;
-    padding:45px;
-    background:rgba(18,18,30,.92);
-    border:1px solid rgba(59,130,246,.35);
-    border-radius:18px;
-    text-align:center;
-    backdrop-filter:blur(14px);
-    box-shadow:0 0 40px rgba(37,99,235,.25);
+/* Main container */
+
+.wrapper {
+    width: 100%;
+    max-width: 620px;
+    animation: appear .8s cubic-bezier(.2,.8,.2,1) both;
 }
 
-.icon{
-    font-size:70px;
-    margin-bottom:20px;
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-h1{
-    font-size:38px;
-    margin-bottom:15px;
-    color:#60a5fa;
+/* Branding */
+
+.brand {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 30px;
 }
 
-p{
-    color:#cbd5e1;
-    line-height:1.8;
-    font-size:17px;
-    margin-bottom:18px;
+.brand img {
+    width: 39px;
+    height: 39px;
+    object-fit: contain;
 }
 
-.info{
-    margin:30px 0;
-    padding:18px;
-    border-radius:10px;
-    background:#0f172a;
-    border:1px solid rgba(96,165,250,.25);
-    text-align:left;
+.brand-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 2px;
 }
 
-.info strong{
-    color:#60a5fa;
+.brand-name span {
+    color: var(--blue-light);
 }
 
-.footer{
-    margin-top:25px;
-    color:#64748b;
-    font-size:14px;
+/* Card */
+
+.card {
+    position: relative;
+    overflow: hidden;
+    padding: 48px 45px 35px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: 25px;
+    background: linear-gradient(
+        145deg,
+        rgba(17,29,49,.96),
+        rgba(9,16,29,.96)
+    );
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow:
+        0 30px 100px rgba(0,0,0,.4),
+        0 0 60px rgba(14,165,233,.07),
+        inset 0 1px rgba(255,255,255,.05);
 }
 
-.button{
-    display:inline-block;
-    margin-top:20px;
-    text-decoration:none;
-    color:#fff;
-    background:#2563eb;
-    padding:14px 28px;
-    border-radius:10px;
-    transition:.25s;
-    font-weight:bold;
+.card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 15%;
+    width: 70%;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(56,189,248,.65),
+        transparent
+    );
 }
 
-.button:hover{
-    background:#1d4ed8;
-    transform:translateY(-2px);
+/* Icon */
+
+.icon-container {
+    width: 100px;
+    height: 100px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 27px;
+    border: 1px solid rgba(251,113,133,.2);
+    border-radius: 28px;
+    background: rgba(251,113,133,.065);
+    box-shadow: 0 0 45px rgba(251,113,133,.08);
+    position: relative;
+}
+
+.icon-container::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+    border: 1px solid rgba(251,113,133,.08);
+    border-radius: 34px;
+}
+
+.icon-container svg {
+    width: 49px;
+    height: 49px;
+    stroke: var(--danger);
+    stroke-width: 1.5;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Heading */
+
+.eyebrow {
+    color: var(--blue-light);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 15px;
+}
+
+h1 {
+    font-size: clamp(28px, 5vw, 39px);
+    font-weight: 800;
+    letter-spacing: -1.7px;
+    line-height: 1.2;
+    margin-bottom: 17px;
+}
+
+h1 span {
+    color: var(--blue-light);
+}
+
+.description {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.9;
+    max-width: 450px;
+    margin: 0 auto;
+}
+
+/* Status */
+
+.status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: fit-content;
+    margin: 25px auto 30px;
+    padding: 9px 15px;
+    border-radius: 50px;
+    background: rgba(251,113,133,.07);
+    border: 1px solid rgba(251,113,133,.17);
+    color: #fda4af;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--danger);
+    box-shadow: 0 0 12px rgba(251,113,133,.8);
+}
+
+/* Diagnostic panel */
+
+.diagnostics {
+    padding: 22px;
+    text-align: left;
+    background: rgba(3,10,22,.55);
+    border: 1px solid rgba(148,163,184,.1);
+    border-radius: 15px;
+    margin-bottom: 24px;
+}
+
+.diagnostics-header {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 19px;
+}
+
+.diagnostics-header svg {
+    width: 17px;
+    height: 17px;
+    stroke: var(--blue-light);
+}
+
+.detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(148,163,184,.09);
+    font-size: 12px;
+}
+
+.detail:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.detail:first-of-type {
+    padding-top: 0;
+}
+
+.detail-label {
+    color: #8493a9;
+}
+
+.detail-value {
+    color: #e2e8f0;
+    font-weight: 600;
+    text-align: right;
+}
+
+.detail-value.denied {
+    color: #fda4af;
+}
+
+.detail-value.code {
+    color: var(--blue-light);
+    font-family: monospace;
+    letter-spacing: .5px;
+}
+
+/* Explanation */
+
+.notice {
+    text-align: left;
+    padding: 17px 19px;
+    background: rgba(14,165,233,.055);
+    border: 1px solid rgba(14,165,233,.14);
+    border-radius: 13px;
+    margin-bottom: 27px;
+}
+
+.notice-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--blue-light);
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.notice-title svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+}
+
+.notice p {
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* Button */
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 15px 22px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+    border-radius: 11px;
+    background: linear-gradient(110deg,#0284c7,#0ea5e9);
+    box-shadow: 0 8px 25px rgba(14,165,233,.19);
+    transition: .25s ease;
+}
+
+.button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(14,165,233,.3);
+    filter: brightness(1.12);
+}
+
+.button svg {
+    width: 17px;
+    height: 17px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+}
+
+.secondary {
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
+    transition: color .2s;
+}
+
+.secondary:hover {
+    color: var(--blue-light);
+}
+
+/* Footer */
+
+.footer {
+    margin-top: 27px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(148,163,184,.09);
+    color: #64748b;
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+.footer strong {
+    color: #94a3b8;
+    font-weight: 700;
+}
+
+.footer-links {
+    margin-top: 8px;
+}
+
+.footer-links a {
+    color: #64748b;
+    text-decoration: none;
+    transition: color .2s;
+}
+
+.footer-links a:hover {
+    color: var(--blue-light);
+}
+
+.footer-links span {
+    margin: 0 8px;
+    color: #334155;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+    body {
+        padding: 25px 15px;
+    }
+
+    .brand {
+        margin-bottom: 24px;
+    }
+
+    .card {
+        padding: 36px 23px 27px;
+        border-radius: 20px;
+    }
+
+    .icon-container {
+        width: 85px;
+        height: 85px;
+        border-radius: 24px;
+    }
+
+    .icon-container svg {
+        width: 42px;
+        height: 42px;
+    }
+
+    .detail {
+        font-size: 11px;
+    }
+
+    .diagnostics {
+        padding: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<div class="card">
+<div class="grid"></div>
 
-<div class="icon">🌎🚫</div>
+<main class="wrapper">
 
-<h1>Region Locked</h1>
+    <!-- Vantix Branding -->
+    <div class="brand">
+        <img src="/assets/logo.png" alt="Vantix Radio Logo">
+        <div class="brand-name">VANTIX<span>RADIO</span></div>
+    </div>
 
-<p>
-Access to <strong>Vantix Radio</strong> has been restricted from your current location.
-</p>
+    <section class="card">
 
-<div class="info">
-<p><strong>Status:</strong> Access Denied</p>
-<p><strong>Reason:</strong> Your IPv4 address originates from a country or region that is currently blocked.</p>
-<p><strong>Error Code:</strong> VR-REGION-403</p>
-</div>
+        <!-- Security Icon -->
+        <div class="icon-container">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M3.6 9h16.8"></path>
+                <path d="M3.6 15h16.8"></path>
+                <path d="M12 3c2.3 2.5 3.4 5.5 3.4 9s-1.1 6.5-3.4 9"></path>
+                <path d="M12 3c-2.3 2.5-3.4 5.5-3.4 9s1.1 6.5 3.4 9"></path>
+                <path d="m4 4 16 16"></path>
+            </svg>
+        </div>
 
-<p>
-To protect our streaming services and licensing agreements,
-Vantix Radio is only available in supported regions.
-</p>
+        <div class="eyebrow">Access Control / 403</div>
 
-<p>
-If you believe this is an error or you're using a VPN, proxy, or hosting provider,
-please disconnect it and try again.
-</p>
+        <h1>Region <span>Restricted.</span></h1>
 
-<a href="./" class="button">
-Return to Homepage
-</a>
+        <p class="description">
+            It looks like Vantix Radio isn't available from your current
+            location. Access to our streaming platform has been restricted
+            based on regional availability.
+        </p>
 
-<div class="footer">
-© 2026 Vantix Radio • All Rights Reserved
-</div>
+        <div class="status">
+            <span class="status-dot"></span>
+            Access Restricted
+        </div>
 
-</div>
+        <!-- Diagnostic Information -->
+        <div class="diagnostics">
+
+            <div class="diagnostics-header">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+                    <path d="M12 8v4l3 2"></path>
+                    <circle cx="12" cy="12" r="10"></circle>
+                </svg>
+                Connection Diagnostics
+            </div>
+
+            <div class="detail">
+                <span class="detail-label">Service</span>
+                <span class="detail-value">Vantix Radio</span>
+            </div>
+
+            <div class="detail">
+                <span class="detail-label">Access Status</span>
+                <span class="detail-value denied">Denied</span>
+            </div>
+
+            <div class="detail">
+                <span class="detail-label">Restriction</span>
+                <span class="detail-value">Geographic Policy</span>
+            </div>
+
+            <div class="detail">
+                <span class="detail-label">Error Reference</span>
+                <span class="detail-value code">VR-REGION-403</span>
+            </div>
+
+        </div>
+
+        <!-- Additional Information -->
+        <div class="notice">
+
+            <div class="notice-title">
+                <svg viewBox="0 0 24 24" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 11v5"></path>
+                    <path d="M12 8h.01"></path>
+                </svg>
+                Why am I seeing this?
+            </div>
+
+            <p>
+                Vantix Radio uses geographic access controls to comply
+                with applicable licensing agreements and regional
+                streaming restrictions. Your current network connection
+                appears to originate from an unsupported region.
+                VPNs, proxies, and certain hosting providers may also
+                trigger this restriction.
+            </p>
+
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+
+            <a href="/" class="button">
+                <svg viewBox="0 0 24 24">
+                    <path d="m15 18-6-6 6-6"></path>
+                    <path d="M9 12h12"></path>
+                </svg>
+                Return to Vantix Radio
+            </a>
+
+            <a href="https://vantixradio.online/#/contact/" class="secondary">
+                Think this is a mistake? Contact Support
+            </a>
+
+        </div>
+
+        <footer class="footer">
+            <strong>VANTIX RADIO</strong> · Your soundtrack, your station.
+
+            <div class="footer-links">
+                <a href="/">Home</a>
+                <span>·</span>
+                <a href="https://vantixradio.online/#/contact/">Support</a>
+            </div>
+
+            <div style="margin-top:12px">
+                © <span id="year">2026</span> Vantix Radio. All rights reserved.
+            </div>
+        </footer>
+
+    </section>
+
+</main>
+
+<script>
+document.getElementById("year").textContent =
+    new Date().getFullYear();
+</script>
 
 </body>
 </html>
